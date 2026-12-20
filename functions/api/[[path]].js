@@ -26,7 +26,7 @@ export async function onRequest(context) {
     return json({ ok: false, error: "BACKEND_URL not configured" }, 503);
   }
 
-  const target = `${backend}/${path}${url.search}`;
+  const target = `${backend}/api/${path}${url.search}`;
 
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders(request) });
