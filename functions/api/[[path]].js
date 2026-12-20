@@ -40,6 +40,7 @@ export async function onRequest(context) {
   const body = request.method === "GET" || request.method === "HEAD"
     ? undefined
     : await request.text();
+  console.log("[proxy]", request.method, url.pathname, "->", target, "bodyLen", body ? body.length : 0);
 
   let upstream;
   try {
@@ -49,7 +50,9 @@ export async function onRequest(context) {
       body,
       redirect: "follow"
     });
+    console.log("[upstream]", upstream.status, upstream.headers.get("content-type"));
   } catch (err) {
+    console.error("[proxy-error]", err);
     return json({ ok: false, error: "backend unreachable" }, 502);
   }
 
