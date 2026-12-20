@@ -1,0 +1,203 @@
+{
+  "card_type": "developer_profile",
+  "schema_version": "1.1.0",
+  "developer": {
+    "name": "FRAGGELPOWER666",
+    "owner": "FRAGGELPOWER666",
+    "brand": "666SOUNDsDESIGn",
+    "signature": "666DEVELOPMENT by 666SOUNDsDESIGn [c]2026",
+    "year": 2026,
+    "role": "Creative Natural-Language AI System Designer & Psychoacoustic Music Designer",
+    "disciplines": [
+      "Natural-language programming",
+      "AI system and environment design",
+      "Semantic and causal system design",
+      "Psychoacoustic music design",
+      "Creative software and sound architecture",
+      "DJ performance, broadcasting and story design"
+    ],
+    "description": "I design AI systems and creative environments through natural language, semantic relationships and technical code. My music combines emotional stories, deep sub-bass, atmosphere and directed chaos across expansive psychoacoustic soundscapes."
+  },
+  "systems": [
+    {
+      "short_name": "LYVRA",
+      "full_name": "Living Yielding Vibration and Resonance Architecture",
+      "focus": "Adaptive AI and resonance architecture",
+      "capabilities": [
+        "Semantic and causal context analysis",
+        "Evidence-based learning from available sources",
+        "Adaptive music and audio analysis",
+        "Modular system architecture and continuous development"
+      ]
+    },
+    {
+      "short_name": "KAIRON",
+      "full_name": "KAIRON Music Intelligence",
+      "focus": "Psychoacoustic music design and creative audio intelligence",
+      "capabilities": [
+        "Psytrance, Goa, Forest and Dark Techno track design",
+        "Pressure dynamics, timbre and emotional storytelling",
+        "Comparative audio evaluation and track memory",
+        "Directed chaos, melodic and rhythmic motif diversity, and intentional track endings"
+      ]
+    }
+  ],
+  "universe": {
+    "name": "666SOUNDsDESIGn Universe",
+    "motto": "Directed Chaos Across Psychoacoustic Dimensions",
+    "description": "A futuristic universe of AI, code, web radio and psychedelic sound. Neon pink, cyan and violet meet deep bass, guitars, vibrating textures and emotional voices. Controlled surprises open new sonic spaces while rhythm and dramatic structure guide the journey.",
+    "aesthetic": [
+      "Cyber-Neon",
+      "Psychedelic",
+      "Dark Futuristic",
+      "Holographic"
+    ],
+    "sound_palette": [
+      "Sub Bass",
+      "Electric Guitar",
+      "Spatial Atmospheres",
+      "Expressive Vocals",
+      "Rhythmic Mutation"
+    ],
+    "creative_principle": "Chaos with direction"
+  },
+  "contact": {
+    "email": "fraggelpower666@googlemail.com",
+    "web_radio": "https://webradio.666soundsdesign-broadcaster.com/",
+    "web_lyvra": "https://weblyvra.666soundsdesign-broadcaster.com/",
+    "psy_engine": "https://weblyvra.666soundsdesign-broadcaster.com/psy-engine/",
+    "soundcloud": "https://soundcloud.com/fraggelpower666",
+    "github": "https://github.com/xfraggelpower666x/"
+  },
+  "rights": {
+    "copyright_notice": "© 2026 666SOUNDsDESIGn / FRAGGELPOWER666",
+    "rights_reserved": "All rights reserved.",
+    "license": "No license granted by this card.",
+    "notice": "Rights in protected original works remain with their respective rights holders. Third-party rights remain unaffected."
+  },
+  "languages": [
+    "de",
+    "en"
+  ],
+  "default_language": "en",
+  "translations": {
+    "de": {
+      "developer": {
+        "role": "Kreativer KI-Systemdesigner für natürliche Sprache und psychoakustischer Musikdesigner",
+        "disciplines": [
+          "Programmierung mit natürlicher Sprache",
+          "Gestaltung von KI-Systemen und -Umgebungen",
+          "Semantisches und kausales Systemdesign",
+          "Psychoakustisches Musikdesign",
+          "Kreative Software- und Klangarchitektur",
+          "DJ-Performance, Broadcasting und Storydesign"
+        ],
+        "description": "Ich entwerfe KI-Systeme und kreative Umgebungen mit natürlicher Sprache, semantischen Zusammenhängen und technischem Code. Meine Musik verbindet emotionale Geschichten, Subdruck, Atmosphäre und gerichtetes Chaos in weitläufigen psychoakustischen Klangwelten."
+      },
+      "systems": [
+        {
+          "short_name": "LYVRA",
+          "focus": "Adaptive KI- und Resonanzarchitektur",
+          "capabilities": [
+            "Semantische und kausale Kontextanalyse",
+            "Evidenzbasiertes Lernen aus verfügbaren Quellen",
+            "Adaptive Musik- und Audioanalyse",
+            "Modulare Systemarchitektur und kontinuierliche Weiterentwicklung"
+          ]
+        },
+        {
+          "short_name": "KAIRON",
+          "focus": "Psychoakustisches Musikdesign und kreative Audiointelligenz",
+          "capabilities": [
+            "Psytrance-, Goa-, Forest- und Dark-Techno-Trackdesign",
+            "Druckdynamik, Klangfarben und emotionale Dramaturgie",
+            "Vergleichende Audioauswertung und Track Memory",
+            "Gerichtetes Chaos, motivische Vielfalt und bewusste Track-Endings"
+          ]
+        }
+      ],
+      "universe": {
+        "motto": "Gerichtetes Chaos durch psychoakustische Dimensionen",
+        "description": "Ein futuristisches Universum aus KI, Code, Webradio und psychedelischem Sound. Neonpink, Cyan und Violett treffen auf tiefe Bässe, Gitarren, vibrierende Texturen und emotionale Stimmen. Kontrollierte Überraschungen öffnen neue Klangräume, während Rhythmus und Dramaturgie die Richtung halten.",
+        "aesthetic": [
+          "Cyber-Neon",
+          "Psychedelisch",
+          "Dunkel-futuristisch",
+          "Holografisch"
+        ],
+        "sound_palette": [
+          "Subbass",
+          "E-Gitarre",
+          "Räumliche Atmosphären",
+          "Ausdrucksstarke Stimmen",
+          "Rhythmische Mutation"
+        ],
+        "creative_principle": "Chaos mit Richtung"
+      },
+      "rights": {
+        "rights_reserved": "Alle Rechte vorbehalten.",
+        "license": "Diese Karte erteilt keine Lizenz.",
+        "notice": "Die jeweiligen Rechte an geschützten eigenen Werken verbleiben bei den jeweiligen Rechteinhabern. Rechte an Drittmaterial bleiben unberührt."
+      }
+    },
+    "en": {
+      "developer": {
+        "role": "Creative Natural-Language AI System Designer & Psychoacoustic Music Designer",
+        "disciplines": [
+          "Natural-language programming",
+          "AI system and environment design",
+          "Semantic and causal system design",
+          "Psychoacoustic music design",
+          "Creative software and sound architecture",
+          "DJ performance, broadcasting and story design"
+        ],
+        "description": "I design AI systems and creative environments through natural language, semantic relationships and technical code. My music combines emotional stories, deep sub-bass, atmosphere and directed chaos across expansive psychoacoustic soundscapes."
+      },
+      "systems": [
+        {
+          "short_name": "LYVRA",
+          "focus": "Adaptive AI and resonance architecture",
+          "capabilities": [
+            "Semantic and causal context analysis",
+            "Evidence-based learning from available sources",
+            "Adaptive music and audio analysis",
+            "Modular system architecture and continuous development"
+          ]
+        },
+        {
+          "short_name": "KAIRON",
+          "focus": "Psychoacoustic music design and creative audio intelligence",
+          "capabilities": [
+            "Psytrance, Goa, Forest and Dark Techno track design",
+            "Pressure dynamics, timbre and emotional storytelling",
+            "Comparative audio evaluation and track memory",
+            "Directed chaos, melodic and rhythmic motif diversity, and intentional track endings"
+          ]
+        }
+      ],
+      "universe": {
+        "motto": "Directed Chaos Across Psychoacoustic Dimensions",
+        "description": "A futuristic universe of AI, code, web radio and psychedelic sound. Neon pink, cyan and violet meet deep bass, guitars, vibrating textures and emotional voices. Controlled surprises open new sonic spaces while rhythm and dramatic structure guide the journey.",
+        "aesthetic": [
+          "Cyber-Neon",
+          "Psychedelic",
+          "Dark Futuristic",
+          "Holographic"
+        ],
+        "sound_palette": [
+          "Sub Bass",
+          "Electric Guitar",
+          "Spatial Atmospheres",
+          "Expressive Vocals",
+          "Rhythmic Mutation"
+        ],
+        "creative_principle": "Chaos with direction"
+      },
+      "rights": {
+        "rights_reserved": "All rights reserved.",
+        "license": "No license granted by this card.",
+        "notice": "Rights in protected original works remain with their respective rights holders. Third-party rights remain unaffected."
+      }
+    }
+  }
+}
