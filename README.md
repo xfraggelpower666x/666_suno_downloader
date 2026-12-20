@@ -19,6 +19,14 @@ Die Seite ist als „Cyberstream Cockpit" gestaltet:
 - Responsiv bis 360 px, `prefers-reduced-motion` unterstützt, Tastatur-Fokus sichtbar.
 - Deutsches Standard-Layout, Englisch über die Optionen (⚙) wählbar.
 
+### v1.2.0 – Quellen, lokales Backend, Bericht
+- Quellen: automatisch, sunodownload.io, murekadownloader.com, nur Suno, eigene URL und lokales Backend.
+- Eigene Quellen hinzufügen/bearbeiten/löschen; lokales Backend und Port konfigurierbar.
+- Optionen: Auto-Cover, Auto-Lyrics, MP3-Bitrate, Sprache und Ausgabeordner (Desktop).
+- Warteschlange: `with_cover`/`with_lyrics`, Versuchszähler und Abschlussbericht mit Dateien/Fehlern.
+- Backend v1.5.3 liefert `auto_cover`, `auto_lyrics`, `local_backend`, `local_port` und `sources`; `api/queue/add` akzeptiert `with_cover`/`with_lyrics`.
+- Cloudflare Pages: `BACKEND_URL` ohne `/api`-Suffix; der Proxy hängt `/api/*` daran an.
+
 ### Verlinkung
 
 Die Seiten des Universums verlinken auf die vollständigen Domain-URLs:
