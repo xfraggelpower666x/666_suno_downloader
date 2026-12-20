@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Suno Downloader – 666SOUNDsDESIGn</title>
+  <meta name="description" content="Suno Downloader: save public Suno songs as MP3, WAV, MP4 or original – no login, no account, no tokens. By 666SOUNDsDESIGn.">
+  <meta name="author" content="FRAGGELPOWER666 · 666SOUNDsDESIGn">
+  <meta name="theme-color" content="#0b0d12">
+  <link rel="icon" href="assets/icon-512.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/background.css">
+</head>
+<body data-api="/api">
+<div id="app">
+
+  <!-- ===================== Kopf mit Banner ===================== -->
+  <header class="hero">
+    <div class="hero-glow"></div>
+    <img class="hero-banner" id="bannerImg" src="assets/banner-artwork-1920x420.jpg" alt="" aria-hidden="true">
+    <div class="hero-top">
+      <img class="hero-logo" id="logoImg" alt="666SOUNDsDESIGn">
+      <div class="hero-text">
+        <h1 data-i18n="app.title">Suno Downloader</h1>
+        <p class="sub" data-i18n="hero.sub">Back up public Suno songs – paste a share link, check the preview, download.</p>
+      </div>
+      <div class="hero-actions">
+        <span class="badge" id="ffmpegBadge" data-i18n="badge.checking">checking ffmpeg…</span>
+        <button class="icon-btn" id="btnHelp" data-i18n-title="btn.help" title="Help" aria-label="Help">?</button>
+        <button class="icon-btn" id="btnCopyright" data-i18n-title="btn.copyright" title="©" aria-label="Copyright">©</button>
+        <button class="icon-btn" id="btnOptions" data-i18n-title="btn.options" title="Options" aria-label="Options">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== Hauptbereich ===================== -->
+  <main class="wrap">
+    <div class="grid">
+
+      <!-- ---------- Werkzeug: Link auflösen + Download ---------- -->
+      <div>
+        <section class="bar-wrap" aria-label="Link">
+          <div class="bar">
+            <input id="link" type="url" data-i18n-placeholder="link.placeholder"
+                   placeholder="https://suno.com/s/…  ·  /song/…  ·  /hook/…  ·  or song ID"
+                   autocomplete="off" spellcheck="false">
+            <button id="btnResolve" data-i18n="btn.resolve">Resolve</button>
+          </div>
+          <div class="hint" data-i18n="hint.link">Accepts short links, song links, hook links and plain IDs. Public songs only.</div>
+        </section>
+
+        <section class="card" id="card" aria-live="polite">
+          <div class="track">
+            <img class="cover" id="cover" alt="Cover">
+            <div class="track-info">
+              <p class="t-title" id="title"></p>
+              <div class="t-artist" id="artist"></div>
+              <div class="t-meta" id="meta"></div>
+              <div class="t-tags" id="tags"></div>
+              <details id="lyrWrap" class="lyr-wrap">
+                <summary data-i18n="lyrics.summary">Lyrics / Prompt</summary>
+                <pre id="lyrics"></pre>
+              </details>
+            </div>
+          </div>
+          <div class="row">
+            <button id="btnDl" data-i18n="btn.original">Download original</button>
+            <button class="ghost" id="btnMp3"><span data-i18n="btn.mp3">MP3</span> <span id="mp3BrLabel">320</span></button>
+            <button class="ghost" id="btnWav" data-i18n="btn.wav">WAV</button>
+            <button class="ghost" id="btnMp4" data-i18n="btn.mp4">MP4</button>
+            <label class="chk"><input type="checkbox" id="coverChk" checked> <span data-i18n="chk.cover">Cover + tags</span></label>
+          </div>
+          <div class="progress-row">
+            <div class="progress"><div class="progress-bar" id="dlBar"></div></div>
+            <span class="progress-pct" id="dlPct">–</span>
+          </div>
+          <div class="status" id="status"></div>
+        </section>
+      </div>
+
+      <!-- ---------- Werkzeug: Warteschlange ---------- -->
+      <div>
+        <section class="queue" id="queuePanel">
+          <div class="q-head">
+            <span class="q-title" data-i18n="queue.title">Queue</span>
+            <span class="q-counts" id="qCounts"></span>
+          </div>
+          <label class="sr-only" for="links" data-i18n="queue.title">Queue</label>
+          <textarea id="links" data-i18n-placeholder="queue.placeholder"
+                    placeholder="Multiple links – one per line:&#10;https://suno.com/s/…&#10;https://suno.com/song/…&#10;https://suno.com/playlist/…   (whole public playlist)"></textarea>
+          <div class="q-btns">
+            <button id="btnQueue" data-i18n="btn.queue">Add all to queue</button>
+            <button class="ghost" id="btnCancel" data-i18n="btn.cancel">Cancel waiting</button>
+            <button class="ghost" id="btnClear" data-i18n="btn.clear">Clear finished</button>
+            <button class="ghost" id="btnOpenFolder" data-i18n="btn.openFolder">Open folder</button>
+            <label class="chk"><input type="checkbox" id="qCover" checked> <span data-i18n="chk.cover">Cover + tags</span></label>
+            <label class="sr-only" for="qFormat" data-i18n="queue.title">Queue</label>
+            <select id="qFormat">
+              <option value="mp3">MP3</option>
+              <option value="wav">WAV</option>
+              <option value="original">Original</option>
+              <option value="mp4">MP4</option>
+            </select>
+          </div>
+          <div id="qList"></div>
+        </section>
+
+        <div class="note" id="note" data-i18n="note.text"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================== Aktionsleiste ===================== -->
+  <footer class="action-bar">
+    <button id="btnStart" class="start-btn" data-i18n="btn.start">START</button>
+    <button id="btnQuit" class="ghost quit-btn" data-i18n="btn.quit">Quit</button>
+  </footer>
+
+  <!-- ===================== Fußzeile ===================== -->
+  <footer class="site-footer">
+    <div class="brandline">666SOUNDsDESIGn · Suno Downloader</div>
+    <div>© 2026 FRAGGELPOWER666 — public songs only, which you are allowed to keep.</div>
+  </footer>
+</div>
+
+<!-- ===================== Overlay: Optionen ===================== -->
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+    <div class="ov-head">
+      <h2 id="ovTitle" data-i18n="ov.title">Options</h2>
+      <button class="icon-btn" id="ovClose" title="Close" aria-label="Close">✕</button>
+    </div>
+    <div class="ov-body">
+      <section class="ov-section">
+        <h3 data-i18n="ov.language">Language</h3>
+        <p class="ov-desc" data-i18n="ov.langdesc">Application language. English is the default.</p>
+        <div class="seg" id="langSeg">
+          <button type="button" data-lang="en">English</button>
+          <button type="button" data-lang="de">Deutsch</button>
+        </div>
+      </section>
+
+      <section class="ov-section">
+        <h3 data-i18n="ov.mp3">MP3 quality</h3>
+        <p class="ov-desc" data-i18n="ov.mp3desc">Applies to single downloads and the queue.</p>
+        <div class="seg" id="brSeg">
+          <button type="button" data-br="128">128</button>
+          <button type="button" data-br="192">192</button>
+          <button type="button" data-br="256">256</button>
+          <button type="button" data-br="320">320</button>
+        </div>
+        <div class="ov-unit">kbps</div>
+      </section>
+
+      <section class="ov-section">
+        <h3 data-i18n="ov.source">Source</h3>
+        <p class="ov-desc" data-i18n="ov.sourcedesc">Several sources to choose from – or add your own.</p>
+        <div class="source-list" id="sourceList"></div>
+        <div class="custom-row" id="customRow">
+          <label class="sr-only" for="customSource" data-i18n="ov.source">Source</label>
+          <input id="customSource" placeholder="https://my-proxy.example/api/suno" spellcheck="false" autocomplete="off">
+        </div>
+      </section>
+
+      <section class="ov-section">
+        <h3 data-i18n="ov.more">More</h3>
+        <label class="chk big"><input type="checkbox" id="ovCover"> <span data-i18n="ov.coverEmbed">Embed cover + tags</span></label>
+        <div class="pause-row">
+          <label for="ovPause" data-i18n="ov.pause">Pause between queue jobs</label>
+          <input id="ovPause" type="number" min="0" max="60" step="0.5" value="4">
+          <span class="ov-unit" data-i18n="ov.sec">sec.</span>
+        </div>
+      </section>
+
+      <section class="ov-section">
+        <h3 data-i18n="ov.outdir">Download folder</h3>
+        <p class="ov-desc" data-i18n="ov.outdirdesc">Empty = default (downloads next to the app). Applies to single and queue downloads.</p>
+        <div class="custom-row show">
+          <label class="sr-only" for="ovOutDir" data-i18n="ov.outdir">Download folder</label>
+          <input id="ovOutDir" placeholder="e.g. /var/www/downloads" spellcheck="false" autocomplete="off">
+          <button class="ghost" id="ovPickDir" type="button" title="Choose folder">…</button>
+        </div>
+      </section>
+    </div>
+    <div class="ov-foot">
+      <span class="ov-path" id="ovPath"></span>
+      <button class="ghost" id="ovCancel" data-i18n="ov.cancel">Cancel</button>
+      <button id="ovOk" data-i18n="ov.ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== Overlay: Hilfe ===================== -->
+<div class="overlay" id="helpOverlay" aria-hidden="true">
+  <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="ov-head">
+      <h2 id="helpTitle" data-i18n="help.title">Help – Suno Downloader</h2>
+      <button class="icon-btn" id="helpClose" title="Close" aria-label="Close">✕</button>
+    </div>
+    <div class="ov-body" id="helpBody"></div>
+    <div class="ov-foot">
+      <span class="ov-path"></span>
+      <button id="helpOk" class="ghost" data-i18n="ov.ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== Overlay: Copyright ===================== -->
+<div class="overlay" id="copyOverlay" aria-hidden="true">
+  <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
+    <div class="ov-head">
+      <h2 id="copyTitle" data-i18n="copyright.title">Copyright &amp; Rights</h2>
+      <button class="icon-btn" id="copyClose" title="Close" aria-label="Close">✕</button>
+    </div>
+    <div class="ov-body" id="copyBody"></div>
+    <div class="ov-foot">
+      <span class="ov-path" id="copyPath"></span>
+      <button id="copyOk" class="ghost" data-i18n="ov.ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/api.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/track.js"></script>
+<script src="js/queue.js"></script>
+<script src="js/overlays.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
