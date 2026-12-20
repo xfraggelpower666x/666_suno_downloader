@@ -35,7 +35,7 @@ export async function onRequest(context) {
   const headers = new Headers();
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("content-type", contentType);
-  headers.set("accept", request.headers.get("accept") || "application/json");
+  headers.set("accept", "*/*");
 
   const body = request.method === "GET" || request.method === "HEAD"
     ? undefined
