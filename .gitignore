@@ -1,0 +1,8 @@
+# lokale, environmentspezifische Konfiguration
+config/backend.json
+
+# Betriebssystem-/Editor-Reste
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/settings.json
