@@ -269,16 +269,56 @@
         <h3 data-i18n="ov.source">Quelle</h3>
         <p class="ov-desc" data-i18n="ov.sourcedesc">Mehrere Quellen zur Auswahl – oder eigene eintragen.</p>
         <div class="source-list" id="sourceList"></div>
-        <div class="custom-row" id="customRow">
-          <label class="sr-only" for="customSource" data-i18n="ov.source">Quelle</label>
-          <input id="customSource" placeholder="https://my-proxy.example/api/suno" spellcheck="false" autocomplete="off">
-        </div>
+                <div class="src-tools">
+                  <button class="ghost" id="srcAdd" type="button" data-i18n="ov.source_add">Quelle hinzufügen</button>
+                  <button class="ghost" id="srcEdit" type="button" data-i18n="ov.source_edit">Bearbeiten</button>
+                  <button class="ghost" id="srcDel" type="button" data-i18n="ov.source_del">Löschen</button>
+                </div>
+                <div class="src-form" id="srcForm" hidden>
+                  <label class="src-field">
+                    <span data-i18n="ov.source_url">Basis-URL</span>
+                    <input id="srcUrl" placeholder="https://my-proxy.example/api/suno" spellcheck="false" autocomplete="off">
+                  </label>
+                  <label class="src-field">
+                    <span data-i18n="ov.source_name">Name</span>
+                    <input id="srcName" placeholder="Mein Proxy" spellcheck="false" autocomplete="off">
+                  </label>
+                  <label class="src-field">
+                    <span data-i18n="ov.source_kind">Art</span>
+                    <select id="srcKind">
+                      <option value="custom" data-i18n="ov.source_kind_custom">Eigener Proxy (POST /download mit url)</option>
+                      <option value="sunodownload" data-i18n="ov.source_kind_sdl">sunodownload.io-kompatibel (POST an die URL)</option>
+                      <option value="localbackend" data-i18n="ov.source_kind_local">Eigenes lokales Backend (Suno-Downloader-Server)</option>
+                    </select>
+                  </label>
+                  <div class="src-form-foot">
+                    <button class="ghost" id="srcFormCancel" type="button" data-i18n="ov.cancel">Abbrechen</button>
+                    <button id="srcFormSave" type="button" data-i18n="ov.ok">OK</button>
+                  </div>
+                </div>
+                <div class="custom-row" id="customRow">
+                  <label class="sr-only" for="customSource" data-i18n="ov.source">Quelle</label>
+                  <input id="customSource" placeholder="https://my-proxy.example/api/suno" spellcheck="false" autocomplete="off">
+                </div>
+                <div class="lb-row">
+                  <label class="src-field">
+                    <span data-i18n="ov.local_backend">Eigenes lokales Backend (optional)</span>
+                    <input id="ovLocalBackend" placeholder="http://127.0.0.1:8777" spellcheck="false" autocomplete="off">
+                  </label>
+                  <label class="src-field src-port">
+                    <span data-i18n="ov.local_port">Port</span>
+                    <input id="ovLocalPort" type="number" min="0" max="65535" step="1" placeholder="8777">
+                  </label>
+                </div>
+                <p class="ov-desc" data-i18n="ov.local_backend_hint">Adresse deines eigenen Suno-Downloader-Servers (z.B. http://127.0.0.1:8777). Ist sie gesetzt, erscheint er als eigene Quelle in der Liste.</p>
       </section>
 
       <section class="ov-section">
         <h3 data-i18n="ov.more">Weitere</h3>
         <label class="chk big"><input type="checkbox" id="ovCover"> <span data-i18n="ov.coverEmbed">Cover + Tags einbetten</span></label>
-        <div class="pause-row">
+                <label class="chk big"><input type="checkbox" id="ovAutoCover" checked> <span data-i18n="ov.auto_cover">Cover-Datei automatisch speichern</span></label>
+                <label class="chk big"><input type="checkbox" id="ovAutoLyrics" checked> <span data-i18n="ov.auto_lyrics">Lyrics (.lrc) automatisch speichern</span></label>
+                <div class="pause-row">
           <label for="ovPause" data-i18n="ov.pause">Pause zwischen Queue-Jobs</label>
           <input id="ovPause" type="number" min="0" max="60" step="0.5" value="4">
           <span class="ov-unit" data-i18n="ov.sec">Sek.</span>
@@ -301,9 +341,23 @@
       <button id="ovOk" data-i18n="ov.ok">OK</button>
     </div>
   </div>
-</div>
+  </div>
 
-<!-- ===================== Overlay: Hilfe ===================== -->
+  <!-- ===================== Overlay: Download-Bericht (v1.2.0) ===================== -->
+  <div class="overlay" id="reportOverlay" aria-hidden="true">
+    <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+      <div class="ov-head">
+        <h2 id="reportTitle" data-i18n="report.title">Download-Bericht</h2>
+        <button class="icon-btn" id="reportClose" title="Close" aria-label="Close">✕</button>
+      </div>
+      <div class="ov-body" id="reportBody"></div>
+      <div class="ov-foot">
+        <button id="reportOk" data-i18n="report.close">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Overlay: Hilfe ===================== -->
 <div class="overlay" id="helpOverlay" aria-hidden="true">
   <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <div class="ov-head">

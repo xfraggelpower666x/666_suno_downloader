@@ -42,6 +42,9 @@
       } else if (j.status === "error") st = "✗ " + (j.error || T("q.errorState"));
       else if (j.status === "cancelled") st = T("q.cancelled");
 
+      var att = Number(j.attempts || 1), mx = Number(j.max_attempts || 3);
+      if (att > 1) st += " · " + T("q.attempt", { n: att, max: mx });
+
       var barCls = j.status === "done" ? "q-bar done"
         : j.status === "error" ? "q-bar error"
         : (j.phase === "convert" ? "q-bar convert" : "q-bar download");
@@ -61,6 +64,7 @@
     var active = (c.queued || 0) + (c.running || 0);
     if (prev.active > 0 && active === 0 && (c.done || 0) > prev.done) {
       global.SunoProgress.sound();
+      showReport(jobs, c);
     }
     prev = { active: active, done: c.done || 0 };
 
@@ -84,6 +88,8 @@
       links: links,
       format: $("qFormat").value,
       cover: $("qCover").checked,
+      with_cover: cfg ? cfg.auto_cover !== false : true,
+      with_lyrics: cfg ? cfg.auto_lyrics !== false : true,
       mp3_bitrate: cfg ? cfg.mp3_bitrate : 320,
       source: cfg ? cfg.source : "auto"
     }).then(function (j) {
@@ -107,6 +113,65 @@
       .catch(function () { /* still */ });
   }
 
+  /* ---------- Abschlussbericht (v1.2.0) ---------- */
+  function showReport(jobs, counts) {
+    var ov = $("reportOverlay");
+    if (!ov) return;
+    var done = jobs.filter(function (j) { return j.status === "done"; });
+    var errs = jobs.filter(function (j) { return j.status === "error"; });
+    var canc = jobs.filter(function (j) { return j.status === "cancelled"; });
+
+    var html = '<p class="rep-sum">' + esc(T("report.summary", {
+      done: counts.done || 0, error: counts.error || 0, cancelled: counts.cancelled || 0
+    })) + '</p>';
+
+    if (done.length) {
+      html += '<h4>' + esc(T("report.files")) + '</h4><ul class="rep-list">';
+      done.forEach(function (j) {
+        var nm = j.title ? esc(j.title) : esc(j.link || "");
+        var mb = (Number(j.bytes || 0) / 1048576).toFixed(2);
+        html += '<li>' + nm + ' — ' + mb + ' MB' +
+          (j.format ? ' · ' + esc(String(j.format).toUpperCase()) : '') +
+          (j.source ? ' · ' + esc(j.source) : '') + '</li>';
+      });
+      html += '</ul>';
+    }
+    if (errs.length) {
+      html += '<h4>' + esc(T("report.errors")) + '</h4><ul class="rep-list err">';
+      errs.forEach(function (j) {
+        html += '<li>' + (j.title ? esc(j.title) : esc(j.link || "")) + ' — ' +
+          esc(String(j.error || "").slice(0, 200)) + '</li>';
+      });
+      html += '</ul>';
+    }
+    if (canc.length && !done.length && !errs.length) {
+      html += '<p class="rep-sum">' + esc(T("q.cancelled")) + ': ' + canc.length + '</p>';
+    }
+    $("reportBody").innerHTML = html;
+    ov.classList.add("show");
+    ov.setAttribute("aria-hidden", "false");
+  }
+
+  function closeReport() {
+    var ov = $("reportOverlay");
+    if (!ov) return;
+    ov.classList.remove("show");
+    ov.setAttribute("aria-hidden", "true");
+  }
+
+  function wireReport() {
+    var ov = $("reportOverlay");
+    if (!ov) return;
+    if ($("reportClose")) $("reportClose").onclick = closeReport;
+    if ($("reportOk")) $("reportOk").onclick = closeReport;
+    ov.addEventListener("click", function (e) { if (e.target === ov) closeReport(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && ov.classList.contains("show")) closeReport();
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireReport);
+  else wireReport();
+
   function toast(msg, kind) {
     var el = $("toast");
     if (!el) return;
@@ -121,6 +186,8 @@
     add: add,
     cancel: cancel,
     clear: clear,
-    toast: toast
+    toast: toast,
+    showReport: showReport,
+    closeReport: closeReport
   };
 })(window);

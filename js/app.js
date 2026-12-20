@@ -29,10 +29,14 @@
     var lbl = $("mp3BrLabel");
     if (lbl) lbl.textContent = cfg.mp3_bitrate;
     var cc = $("coverChk");
-    if (cc) cc.checked = !!cfg.cover_tags;
-    var qc = $("qCover");
-    if (qc) qc.checked = !!cfg.cover_tags;
-  }
+        if (cc) cc.checked = !!cfg.cover_tags;
+        var qc = $("qCover");
+        if (qc) qc.checked = !!cfg.cover_tags;
+        if ($("ovAutoCover")) $("ovAutoCover").checked = cfg.auto_cover !== false;
+        if ($("ovAutoLyrics")) $("ovAutoLyrics").checked = cfg.auto_lyrics !== false;
+        if ($("ovLocalBackend")) $("ovLocalBackend").value = cfg.local_backend || "";
+        if ($("ovLocalPort")) $("ovLocalPort").value = cfg.local_port || "";
+      }
 
   function loadConfig() {
     return global.SunoApi.getConfig().then(function (j) {
@@ -133,8 +137,11 @@
       global.SunoTrack.setStatus("❌ " + global.SunoTrack.esc(e.message), "err");
     }).then(function () {
       global.SunoI18n.applyI18n();
-      wire();
-      checkHealth();
+            wire();
+            if (new URLSearchParams(location.search).get("opts") === "1") {
+              setTimeout(function () { global.SunoOverlays.openOptions(); }, 600);
+            }
+            checkHealth();
       global.SunoQueue.load();
       syncTextFields();
     });

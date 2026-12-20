@@ -432,6 +432,35 @@ select:focus{border-color:var(--cyan)}
 }
 .card-links .ext{font-size:9px;color:var(--cyan)}
 
+/* ---------- Quellenverwaltung (v1.2.0) ---------- */
+.src-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px}
+.src-tools .ghost{padding:6px 12px;font-size:12.5px}
+.src-form{
+  margin:10px 0 6px;padding:12px;border:1px solid var(--line);border-radius:12px;
+  background:rgba(10,14,28,.55);display:flex;flex-direction:column;gap:9px;
+}
+.src-form[hidden]{display:none}
+.src-field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.src-field input,.src-field select{
+  background:rgba(6,9,20,.8);border:1px solid var(--line);border-radius:9px;
+  padding:7px 10px;color:inherit;font:inherit;font-size:12.5px;
+}
+.src-field input:focus,.src-field select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 14px rgba(34,211,238,.18)}
+.src-form-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
+.src-port{max-width:120px}
+.lb-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.lb-row .src-field{flex:1 1 260px}
+.src-opt.own .src-label::after{content:" ★";color:var(--cyan)}
+.src-opt.locked{opacity:.72}
+.src-opt.locked .src-desc::after{content:"  (built-in)";color:var(--muted);font-size:11px}
+.src-opt > span{display:block;min-width:0}
+
+/* ---------- Abschlussbericht (v1.2.0) ---------- */
+.rep-sum{margin:0 0 12px;font-size:13px;color:var(--muted)}
+#reportBody h4{margin:14px 0 6px;font-size:13px;color:var(--cyan)}
+.rep-list{margin:0;padding-left:18px;font-size:12.5px;line-height:1.6}
+.rep-list.err{color:#ff7a9c}
+
 /* ---------- Responsive ---------- */
 @media (max-width:640px){
   .card-grid{grid-template-columns:1fr}

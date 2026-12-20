@@ -19,12 +19,13 @@
   /* ---------- Optionen: öffnen / schließen ---------- */
   function openOptions() {
     pending = Object.assign({}, cfg || {});
-    if (!sourcesMeta.length && cfg && cfg.source) {
-      // Notnagel, falls die Quellenliste noch nicht geladen wurde
-      sourcesMeta = [{ id: cfg.source, label: cfg.source, desc: "" }];
-    }
-    buildSourceList();
-    syncOptions();
+        if (!sourcesMeta.length && cfg && cfg.source) {
+          // Notnagel, falls die Quellenliste noch nicht geladen wurde
+          sourcesMeta = [{ id: cfg.source, label: cfg.source, desc: "" }];
+        }
+        rebuildSourcesFromPending();
+        buildSourceList();
+        syncOptions();
     $("overlay").classList.add("show");
     $("overlay").setAttribute("aria-hidden", "false");
   }
@@ -46,8 +47,12 @@
       if (inp) inp.checked = on;
     });
     $("customRow").classList.toggle("show", pending.source === "custom");
-    $("customSource").value = pending.custom_source || "";
-    $("ovCover").checked = !!pending.cover_tags;
+        $("customSource").value = pending.custom_source || "";
+        if ($("ovAutoCover")) $("ovAutoCover").checked = pending.auto_cover !== false;
+        if ($("ovAutoLyrics")) $("ovAutoLyrics").checked = pending.auto_lyrics !== false;
+        if ($("ovLocalBackend")) $("ovLocalBackend").value = pending.local_backend || "";
+        if ($("ovLocalPort")) $("ovLocalPort").value = pending.local_port || "";
+        $("ovCover").checked = !!pending.cover_tags;
     $("ovPause").value = pending.pause_seconds != null ? pending.pause_seconds : 4;
     $("ovOutDir").value = pending.out_dir || "";
     document.querySelectorAll("#langSeg button").forEach(function (b) {
@@ -57,35 +62,134 @@
   }
 
   function buildSourceList() {
-    var list = $("sourceList");
-    list.innerHTML = "";
-    sourcesMeta.forEach(function (s) {
-      var el = document.createElement("label");
-      el.className = "src-opt";
-      el.dataset.id = s.id;
-      el.innerHTML = '<input type="radio" name="src" value="' + esc(s.id) + '">' +
-        '<span><span class="src-label">' + esc(s.label) + '</span>' +
-        '<span class="src-desc">' + esc(s.desc || "") + '</span></span>';
-      el.addEventListener("click", function () {
-        pending.source = s.id;
-        syncOptions();
+      var list = $("sourceList");
+      if (!list) return;
+      list.innerHTML = "";
+      sourcesMeta.forEach(function (s) {
+        var el = document.createElement("label");
+        el.className = "src-opt" + (s.own ? " own" : "") + (s.own ? "" : " locked");
+        el.dataset.id = s.id;
+        el.innerHTML = '<input type="radio" name="src" value="' + esc(s.id) + '">' +
+          '<span><span class="src-label">' + esc(s.label) + '</span>' +
+          '<span class="src-desc">' + esc(s.desc || "") + '</span></span>';
+        el.addEventListener("click", function () {
+          pending.source = s.id;
+          syncOptions();
+        });
+        list.appendChild(el);
       });
-      list.appendChild(el);
-    });
-  }
+    }
+
+    /* ---------- Eigene Quellen verwalten (v1.2.0) ---------- */
+    var formMode = null;   // "new" | "edit"
+
+    function ownList() {
+      if (!Array.isArray(pending.sources)) pending.sources = [];
+      return pending.sources;
+    }
+
+    function openSrcForm(mode) {
+      formMode = mode;
+      var f = $("srcForm");
+      if (!f) return;
+      f.hidden = false;
+      if (mode === "edit") {
+        var sid = pending.source;
+        var own = ownList().filter(function (x) { return x.id === sid; })[0];
+        if (!own) {
+          global.SunoQueue.toast(T("ov.source_only_own"), "err");
+          f.hidden = true;
+          return;
+        }
+        $("srcUrl").value = own.url || "";
+        $("srcName").value = own.label || "";
+        $("srcKind").value = own.kind || "custom";
+      } else {
+        $("srcUrl").value = "";
+        $("srcName").value = "";
+        $("srcKind").value = "custom";
+      }
+      $("srcUrl").focus();
+    }
+
+    function closeSrcForm() {
+      formMode = null;
+      var f = $("srcForm");
+      if (f) f.hidden = true;
+    }
+
+    function saveSrcForm() {
+      var url = ($("srcUrl").value || "").trim();
+      if (!url) { global.SunoQueue.toast(T("ov.source_need_url"), "err"); return; }
+      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+      var label = ($("srcName").value || "").trim() || url.split("/")[2];
+      var kind = $("srcKind").value || "custom";
+      var list = ownList();
+      if (formMode === "edit") {
+        var sid = pending.source;
+        list.forEach(function (x) {
+          if (x.id === sid) { x.url = url; x.label = label; x.kind = kind; }
+        });
+      } else {
+        var id = "own-" + Math.abs(hashStr(url)) % 100000;
+        var exists = list.some(function (x) { return x.id === id; });
+        if (exists) id = id + "-" + list.length;
+        list.push({ id: id, label: label, url: url, kind: kind });
+        pending.source = id;
+      }
+      rebuildSourcesFromPending();
+      closeSrcForm();
+      syncOptions();
+    }
+
+    function hashStr(t) {
+      var h = 0, i;
+      for (i = 0; i < t.length; i++) { h = ((h << 5) - h + t.charCodeAt(i)) | 0; }
+      return h;
+    }
+
+    /* Baut die Anzeige-Liste neu: feste Quellen + eigene aus pending.sources */
+    function rebuildSourcesFromPending() {
+      var base = sourcesMeta.filter(function (s) { return !s.own && s.id !== "localbackend"; });
+      var own = (pending.sources || []).map(function (x) {
+        return { id: x.id, label: x.label, desc: x.url, url: x.url, kind: x.kind, own: true };
+      });
+      var lb = (pending.local_backend || "").trim();
+      var extra = lb ? [{ id: "localbackend", label: T("ov.local_backend_label"), desc: lb, url: lb, kind: "localbackend", own: false }] : [];
+      sourcesMeta = base.concat(own, extra);
+      buildSourceList();
+    }
+
+    function delSource() {
+      var sid = pending.source;
+      var list = ownList();
+      var own = list.filter(function (x) { return x.id === sid; })[0];
+      if (!own) {
+        global.SunoQueue.toast(T("ov.source_only_own_del"), "err");
+        return;
+      }
+      if (!global.confirm(T("ov.source_del_confirm", { label: own.label || sid }))) return;
+      pending.sources = list.filter(function (x) { return x.id !== sid; });
+      if (pending.source === sid) pending.source = "auto";
+      rebuildSourcesFromPending();
+      syncOptions();
+    }
 
   function saveOptions() {
-    global.SunoApi.saveConfig(pending).then(function (j) {
-      cfg = j.config;
-      sourcesMeta = j.sources || sourcesMeta;
-      global.SunoI18n.setLang(cfg.language || "en");
-      global.SunoApp.applyConfig(cfg);
-      closeOptions();
-      global.SunoQueue.toast(T("toast.settingsSaved"), "ok");
-    }).catch(function (e) {
-      global.SunoQueue.toast(T("toast.error", { msg: e.message }), "err");
-    });
-  }
+      // Eigene Quellen + lokales Backend mit in die Konfiguration
+      pending.sources = (pending.sources || []).filter(function (x) { return x && x.url; });
+      global.SunoApi.saveConfig(pending).then(function (j) {
+        cfg = j.config;
+        sourcesMeta = j.sources || sourcesMeta;
+        pending = Object.assign({}, cfg);
+        global.SunoI18n.setLang(cfg.language || "en");
+        global.SunoApp.applyConfig(cfg);
+        closeOptions();
+        global.SunoQueue.toast(T("toast.settingsSaved"), "ok");
+      }).catch(function (e) {
+        global.SunoQueue.toast(T("toast.error", { msg: e.message }), "err");
+      });
+    }
 
   /* ---------- Hilfe ---------- */
   function openHelp() {
@@ -223,20 +327,47 @@
     });
 
     $("ovCover").addEventListener("change", function (e) { pending.cover_tags = e.target.checked; });
-    $("ovPause").addEventListener("change", function (e) {
-      pending.pause_seconds = Number(e.target.value) || 0;
-    });
-    $("customSource").addEventListener("input", function (e) {
-      pending.custom_source = e.target.value.trim();
-    });
-    $("ovOutDir").addEventListener("input", function (e) {
-      pending.out_dir = e.target.value.trim();
-    });
-    $("ovPickDir").onclick = function () {
-      global.SunoQueue.toast(T("toast.pickDirDesktopOnly"), "err");
-    };
+        if ($("ovAutoCover")) $("ovAutoCover").addEventListener("change", function (e) {
+          pending.auto_cover = e.target.checked;
+        });
+        if ($("ovAutoLyrics")) $("ovAutoLyrics").addEventListener("change", function (e) {
+          pending.auto_lyrics = e.target.checked;
+        });
+        if ($("ovLocalBackend")) $("ovLocalBackend").addEventListener("input", function (e) {
+          pending.local_backend = e.target.value.trim();
+          rebuildSourcesFromPending();
+          syncOptions();
+        });
+        if ($("ovLocalPort")) $("ovLocalPort").addEventListener("input", function (e) {
+          var v = parseInt(e.target.value, 10);
+          pending.local_port = isNaN(v) ? 0 : v;
+          var lb = (pending.local_backend || "").trim();
+          if (lb && pending.local_port && !/:[0-9]+/.test(lb)) {
+            pending.local_backend = lb.replace(/\/+$/, "") + ":" + pending.local_port;
+            $("ovLocalBackend").value = pending.local_backend;
+          }
+          rebuildSourcesFromPending();
+          syncOptions();
+        });
+        if ($("srcAdd")) $("srcAdd").onclick = function () { openSrcForm("new"); };
+        if ($("srcEdit")) $("srcEdit").onclick = function () { openSrcForm("edit"); };
+        if ($("srcDel")) $("srcDel").onclick = delSource;
+        if ($("srcFormSave")) $("srcFormSave").onclick = saveSrcForm;
+        if ($("srcFormCancel")) $("srcFormCancel").onclick = closeSrcForm;
+        $("ovPause").addEventListener("change", function (e) {
+          pending.pause_seconds = Number(e.target.value) || 0;
+        });
+        $("customSource").addEventListener("input", function (e) {
+          pending.custom_source = e.target.value.trim();
+        });
+        $("ovOutDir").addEventListener("input", function (e) {
+          pending.out_dir = e.target.value.trim();
+        });
+        $("ovPickDir").onclick = function () {
+          global.SunoQueue.toast(T("toast.pickDirDesktopOnly"), "err");
+        };
 
-    $("ovOk").onclick = saveOptions;
+        $("ovOk").onclick = saveOptions;
 
     $("btnHelp").onclick = openHelp;
     $("helpClose").onclick = closeHelp;
@@ -253,11 +384,12 @@
     });
 
     document.addEventListener("keydown", function (e) {
-      if (e.key !== "Escape") return;
-      if ($("overlay").classList.contains("show")) closeOptions();
-      if ($("helpOverlay").classList.contains("show")) closeHelp();
-      if ($("copyOverlay").classList.contains("show")) closeCopy();
-    });
+          if (e.key !== "Escape") return;
+          if ($("srcForm") && !$("srcForm").hidden) { closeSrcForm(); return; }
+          if ($("overlay").classList.contains("show")) closeOptions();
+          if ($("helpOverlay").classList.contains("show")) closeHelp();
+          if ($("copyOverlay").classList.contains("show")) closeCopy();
+        });
   }
 
   global.SunoOverlays = {
