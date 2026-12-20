@@ -1,0 +1,35 @@
+# ==========================================================================
+# 666SOUNDsDESIGn · Suno Downloader – Web Edition
+# .htaccess  –  hübsche URLs, Caching, Sicherheit
+# ==========================================================================
+
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # /api/health  ->  /api/index.php?r=health   (Backend-Weiterleitung)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^api/(.*)$ api/index.php?r=$1 [QSA,L]
+</IfModule>
+
+# ---------- Caching ----------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/png "access plus 7 days"
+  ExpiresByType image/jpeg "access plus 7 days"
+  ExpiresByType text/css "access plus 1 day"
+  ExpiresByType application/javascript "access plus 1 day"
+  ExpiresByType application/json "access plus 0 seconds"
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ---------- Konfiguration darf nie ausgeliefert werden ----------
+<FilesMatch "^(backend\.json)$">
+  Require all denied
+</FilesMatch>

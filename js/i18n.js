@@ -55,6 +55,17 @@
     if (b && b.classList.contains("on")) b.textContent = t("badge.ffmpeg_on");
     if (b && b.classList.contains("off")) b.textContent = t("badge.ffmpeg_off");
 
+    var nb = document.getElementById("netBadge");
+    var nbh = document.getElementById("netBadgeHud");
+    if (nb) {
+      if (nb.classList.contains("on")) nb.textContent = t("badge.online");
+      else if (nb.classList.contains("off")) nb.textContent = t("badge.offline");
+    }
+    if (nbh) {
+      if (nbh.classList.contains("on")) nbh.textContent = t("badge.online");
+      else if (nbh.classList.contains("off")) nbh.textContent = t("badge.offline");
+    }
+
     var note = document.getElementById("note");
     if (note) note.textContent = t("note.text");
   }

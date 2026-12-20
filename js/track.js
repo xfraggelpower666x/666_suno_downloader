@@ -24,6 +24,8 @@
 
   function render(t) {
     current = t;
+    var es = document.getElementById("emptyState");
+    if (es) es.style.display = "none";
     $("card").classList.add("show");
     $("cover").src = t.image_url || "";
     $("title").textContent = t.title || global.SunoI18n.t("track.untitled") || "Untitled";
@@ -52,6 +54,8 @@
     var T = global.SunoI18n.t;
     var link = $("link").value.trim();
     if (!link) { setStatus(T("status.needLink"), "err"); return; }
+    var es = document.getElementById("emptyState");
+    if (es) es.style.display = "";
     $("btnResolve").disabled = true;
     $("card").classList.remove("show");
     setStatus('<span class="spin"></span> ' + esc(T("status.resolving")));

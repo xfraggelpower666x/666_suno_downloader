@@ -124,8 +124,27 @@
     var trUni = tr.universe || {};
     var e2 = function (v) { return esc(String(v == null ? "" : v)); };
     var list = function (arr) {
-      return Array.isArray(arr) ? arr.map(function (x) { return "<li>" + e2(x) + "</li>"; }).join("") : "";
-    };
+          return Array.isArray(arr) ? arr.map(function (x) { return "<li>" + e2(x) + "</li>"; }).join("") : "";
+        };
+
+        var contact = card.contact || {};
+        var linkLabels = {
+          web_radio: "Webradio",
+          web_lyvra: "WEBLYVRA",
+          artist_discovery: "Artist Discovery",
+          psy_engine: "PSY-ENGINE",
+          soundcloud: "SoundCloud",
+                github: "GitHub",
+                email: "E-Mail"
+              };
+              var links = Object.keys(contact).filter(function (k) { return contact[k]; }).map(function (k) {
+                var raw = String(contact[k]);
+                var href = raw.indexOf("@") > -1 ? "mailto:" + raw : raw;
+                var label = linkLabels[k] || (raw.indexOf("@") > -1 ? "E-Mail" : k);
+                return '<a href="' + e2(href) + '" target="_blank" rel="noopener noreferrer">' +
+                  e2(label) + ' <span aria-hidden="true">↗</span></a>';
+              }).join("");
+        var networkHtml = links ? '<div class="card-h">Network</div><div class="card-links">' + links + '</div>' : "";
 
     var systems = (tr.systems || card.systems || []).map(function (s) {
       return '<div class="card-cell"><div class="k">' + e2(s.short_name) + '</div>' +
@@ -158,7 +177,8 @@
         e2(trRights.license || rights.license || "") + '</p>' +
       ((trRights.notice || rights.notice)
         ? '<p class="card-note">' + e2(trRights.notice || rights.notice) + '</p>' : "") +
-      '<div class="card-h">Raw JSON</div>' +
+              networkHtml +
+              '<div class="card-h">Raw JSON</div>' +
       '<pre class="card-json">' + e2(JSON.stringify(card, null, 2)) + '</pre>';
   }
 

@@ -43,24 +43,37 @@
     });
   }
 
-  /* ---------- Start-Check (ffmpeg) ---------- */
-  function checkHealth() {
-    return global.SunoApi.health().then(function (h) {
-      var b = $("ffmpegBadge");
-      if (h.ffmpeg) {
-        b.textContent = T("badge.ffmpeg_on");
-        b.className = "badge on";
-      } else {
-        b.textContent = T("badge.ffmpeg_off");
-        b.className = "badge off";
-        $("btnMp3").disabled = true;
-        $("btnWav").disabled = true;
-      }
-    }).catch(function () {
-      var b = $("ffmpegBadge");
-      if (b) { b.textContent = T("badge.offline"); b.className = "badge off"; }
-    });
-  }
+  /* ---------- Start-Check (ffmpeg / Backend) ---------- */
+    function setNetBadge(ok) {
+      var txt = ok ? T("badge.online") : T("badge.offline");
+      var b = $("netBadge");
+      var bh = $("netBadgeHud");
+      if (b) { b.textContent = txt; b.className = "badge " + (ok ? "on" : "off"); }
+      if (bh) { bh.textContent = txt; bh.className = "badge " + (ok ? "on" : "off"); }
+    }
+
+    function checkHealth() {
+      return global.SunoApi.health().then(function (h) {
+        setNetBadge(true);
+        var b = $("ffmpegBadge");
+        var bh = $("ffmpegBadgeHud");
+        if (h.ffmpeg) {
+          if (b) { b.textContent = T("badge.ffmpeg_on"); b.className = "badge on"; }
+          if (bh) { bh.textContent = T("badge.ffmpeg_on"); bh.className = "badge on"; }
+        } else {
+          if (b) { b.textContent = T("badge.ffmpeg_off"); b.className = "badge off"; }
+          if (bh) { bh.textContent = T("badge.ffmpeg_off"); bh.className = "badge off"; }
+          $("btnMp3").disabled = true;
+          $("btnWav").disabled = true;
+        }
+      }).catch(function () {
+        setNetBadge(false);
+        var b = $("ffmpegBadge");
+        if (b) { b.textContent = T("badge.offline"); b.className = "badge off"; }
+        var bh = $("ffmpegBadgeHud");
+        if (bh) { bh.textContent = T("badge.offline"); bh.className = "badge off"; }
+      });
+    }
 
   /* ---------- Oberfläche verdrahten ---------- */
   function wire() {
