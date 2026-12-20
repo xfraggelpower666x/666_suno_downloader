@@ -1,0 +1,72 @@
+/* ==========================================================================
+   666SOUNDsDESIGn · Suno Downloader – Web Edition
+   base.css  –  Reset, Design-Tokens, Typografie, Grundgerüst
+   --------------------------------------------------------------------------
+   Farbwelt: Cyber-Neon (Cyan #22d3ee · Pink #ff5c8a · Violett #7c5cff)
+   Aufbau:   base.css (Tokens) -> layout.css (Raster) -> components.css (Teile)
+   ========================================================================== */
+
+:root{
+  /* Flächen */
+  --bg:#0b0d12;
+  --panel:#12151d;
+  --panel2:#161a24;
+  --line:#232838;
+  /* Text */
+  --text:#e8ecf7;
+  --muted:#8b93a7;
+  /* Akzente */
+  --cyan:#22d3ee;
+  --pink:#ff5c8a;
+  --violet:#7c5cff;
+  /* Zustände */
+  --ok:#3ddc97;
+  --warn:#ffb347;
+  --err:#ff5c5c;
+  /* Maße */
+  --radius-s:10px;
+  --radius-m:14px;
+  --radius-l:18px;
+  --maxw:1440px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+html{scroll-behavior:smooth}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:14.5px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-y:auto;
+}
+
+/* ---------- Scrollbars ---------- */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#2a3042;border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Fokus (Tastatur) ---------- */
+:focus-visible{
+  outline:2px solid var(--cyan);
+  outline-offset:2px;
+  border-radius:6px;
+}
+
+/* ---------- Typografie ---------- */
+h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:.2px}
+p{margin:0 0 10px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:var(--pink)}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---------- Hilfsklassen ---------- */
+.hidden{display:none !important}
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+}
+.muted{color:var(--muted)}
+.mono{font-family:ui-monospace,Consolas,monospace}
