@@ -38,7 +38,8 @@
       parts.push(m + ":" + String(sec).padStart(2, "0"));
     }
     if (t.audio_format) parts.push(t.audio_format.toUpperCase());
-    if (t.is_public === false) parts.push("⚠");
+    if (t.is_public === false) parts.push(global.SunoI18n.t("policy.private_short"));
+    else parts.push(global.SunoI18n.t("policy.public_short"));
     $("meta").textContent = parts.join(" · ");
     $("tags").textContent = t.tags || "";
     var lw = $("lyrWrap");
@@ -61,7 +62,11 @@
     setStatus('<span class="spin"></span> ' + esc(T("status.resolving")));
     global.SunoApi.resolve(link).then(function (j) {
       render(j.track);
-      setStatus("");
+      setStatus(
+        '<span class="policy-badge public">🔓 ' + esc(T("policy.public")) + '</span> · ' +
+        esc(j.track.title || "") + " · " + esc(j.track.artist || j.track.handle || ""),
+        "ok"
+      );
     }).catch(function (e) {
       setStatus("❌ " + esc(e.message), "err");
     }).finally(function () {
@@ -72,7 +77,8 @@
   function download(fmt, cfg) {
     var T = global.SunoI18n.t;
     if (!current) { setStatus(T("status.resolveFirst"), "err"); return; }
-    var btns = [$("btnDl"), $("btnMp3"), $("btnWav"), $("btnMp4")];
+      if (current.is_public === false) { setStatus(T("policy.private"), "err"); return; }
+var btns = [$("btnDl"), $("btnMp3"), $("btnWav"), $("btnMp4")];
     btns.forEach(function (b) { if (b) b.disabled = true; });
     setStatus('<span class="spin"></span> ' + esc(T("status.saving")));
     global.SunoProgress.start("dlPct", "dlBar");

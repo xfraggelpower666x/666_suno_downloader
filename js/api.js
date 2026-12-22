@@ -30,7 +30,7 @@
     return res.json()
       .catch(function () { return { ok: false, error: "Invalid response (HTTP " + res.status + ")" }; })
       .then(function (j) {
-        if (!res.ok || !j.ok) throw new Error(j.error || ("HTTP " + res.status));
+        if (!res.ok || !j.ok) throw new Error(j.message_de || j.message || j.error || ("HTTP " + res.status));
         return j;
       });
   }

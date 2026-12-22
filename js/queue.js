@@ -96,6 +96,10 @@
       $("links").value = "";
       render(j.queue);
       toast(T("toast.added", { n: j.added.length }), "ok");
+      global.SunoTrack.setStatus(
+        '<span class="policy-badge public">🔓 ' + esc(T("policy.public")) + '</span>',
+        "ok"
+      );
     }).catch(function (e) {
       global.SunoTrack.setStatus("❌ " + esc(e.message), "err");
     });
