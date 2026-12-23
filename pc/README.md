@@ -67,8 +67,10 @@ ffmpeg für MP3/WAV-Konvertierung (empfohlen).
 
 ## Deployment / Push
 
-Dieses Paket ist der Quellcode für den PC-Betrieb. Ein Deploy auf
-`666-suno-downloader.666soundsdesign-broadcaster.com` und ein Git-Push wurden
-hier nicht ausgeführt (Remote-/Deploy-Schreibvorgang); die Web-Root bleibt
-unverändert. Für einen Deploy statisches Frontend + erreichbares Backend, CORS
+Dieses Paket ist der Quellcode für den PC-Betrieb. Der Stand ist auf
+`666SOUNDsDESIGn` gepusht (`f4e82ba` und `2ef4a5c`). Ein Deploy auf
+`666-suno-downloader.666soundsdesign-broadcaster.com` wurde nicht ausgeführt;
+die Web-Root bleibt die alte Online-Web-Version. Für die aktuelle UI muss die
+Cloudflare-Pages-Root-Verzeichnis auf `pc/` zeigen (oder der Root aktualisiert
+werden). Für einen Deploy statisches Frontend + erreichbares Backend, CORS
 und die Backend-URL im UI einsetzen.
