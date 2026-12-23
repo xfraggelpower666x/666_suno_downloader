@@ -1,0 +1,181 @@
+{
+  "schema": "666-project-manifest/1.0",
+  "name": "666_suno_downloader",
+  "version": "2.2.0",
+  "creator": "FRAGGELPOWER666 · 666SOUNDsDESIGn",
+  "workspace": "F:\\HERMES AGENT - PROJECTS\\666_suno_downloader",
+  "description": "Unified Suno Downloader: Web-UI, Python-Backend und Desktop-Fenster. Design der Web-Vorlage bleibt erhalten; neu sind Tooltips, Overlay-Dialoge, Backend-Steuerung, Auth-Rundweg und eigene Quellen.",
+  "entry_points": {
+    "web": {
+      "path": "index.html",
+      "serve": "python server/server.py --port 8777",
+      "url": "http://127.0.0.1:8777/",
+      "launcher": "start-web.bat"
+    },
+    "backend": {
+      "path": "server/server.py",
+      "run": "python server/server.py --port 8777"
+    },
+    "desktop": {
+      "path": "desktop/electron/main.js",
+      "run": "cd desktop && npm install && npm start",
+      "launcher": "desktop/start.bat"
+    }
+  },
+  "design": {
+    "base_zip": "suno-downloader-web (2).zip",
+    "cyan_zip": "suno-downloader-web-cyan (2).zip (ältere Variante, nicht gemischt)",
+    "byte_identical": [
+      "css/base.css",
+      "css/layout.css",
+      "css/background.css",
+      "js/i18n.js",
+      "js/progress.js",
+      "js/atmos.js",
+      "js/app.js",
+      "data/copyright-card.json"
+    ],
+    "additive_only": [
+      "index.html",
+      "css/components.css",
+      "js/api.js",
+      "js/track.js",
+      "js/queue.js",
+      "data/i18n.json"
+    ],
+    "palette": {
+      "bg": "#05060a",
+      "cyan": "#38f1ff",
+      "pink": "#ff3d8b",
+      "violet": "#8b5cff",
+      "lime": "#7dff9b"
+    },
+    "image_note": "banner-gui-1500.png ist ein Neon-Logo/Banner (SUNO DOWNLOADER), kein UI-Screenshot und kein Layout-Mockup; die Projekt-Banner/Logo-Assets entsprechen dieser Designsprache."
+  },
+  "features": [
+    "Web-UI mit Linkauflösung, Vorschau, Download, Batch-Queue und Bericht",
+    "Eigene Quellen mit Auth (Cookie/Authorization/X-API-Key) und Persistenz",
+    "Tooltips bei Mausover und Tastaturfokus ohne Klickblockade",
+    "Overlay-Dialoge mit ✕/OK/Abbrechen, Fokus-Falle, Body-Scroll und Scrollbalken",
+    "Abschlussbericht mit Auto-Scroll auf die neuesten Meldungen",
+    "Server/Backend-Bereich: URL, Test, Starten, Beenden, Übernehmen",
+    "Desktop-Start/Stop des Backends über Electron-IPC",
+    "Deutsch als Standardsprache, Englisch wählbar",
+    "Queue mit Auth pro Job und eigener Quelle"
+  ],
+  "auth": {
+    "headers": [
+      "Cookie",
+      "Authorization",
+      "X-API-Key"
+    ],
+    "builtin_sources": [
+      "suno",
+      "sunodownload",
+      "mureka",
+      "auto",
+      "custom",
+      "localbackend"
+    ],
+    "tested_with_local_echo_mock": true,
+    "note": "Die Auth wird nicht geloggt; der Live-Suno-Download mit echten Credentials wurde nicht ausgeführt."
+  },
+  "file_counts": {
+    "total_files_including_manifest": 51,
+    "total_files_excluding_manifest": 50,
+    "total_bytes_excluding_manifest": 4755068,
+    "assets": 10,
+    "by_extension": {
+      ".js": 12,
+      ".bak-v120": 7,
+      ".png": 6,
+      ".jpg": 4,
+      ".json": 5,
+      ".css": 4,
+      ".py": 4,
+      "(none)": 3,
+      ".md": 2,
+      ".bat": 2,
+      ".html": 1,
+      ".php": 1
+    }
+  },
+  "verification": {
+    "status": "PASS_WITH_OPEN_ITEMS",
+    "checks": [
+      {
+        "name": "Python-Compile",
+        "result": "PASS",
+        "evidence": "python -m py_compile server/server.py server/suno_core.py server/queue_manager.py server/config.py"
+      },
+      {
+        "name": "Node-Syntax",
+        "result": "PASS",
+        "evidence": "node --check für js/*.js, desktop/electron/*.js und functions/api/[[path]].js"
+      },
+      {
+        "name": "JSON-Parse",
+        "result": "PASS",
+        "evidence": "data/i18n.json, data/copyright-card.json, desktop/package.json"
+      },
+      {
+        "name": "HTTP-Smoke",
+        "result": "PASS",
+        "evidence": "health 1.5.4/ffmpeg true, config language=de/source=auto/own=0, index HTTP 200/27224 Bytes"
+      },
+      {
+        "name": "Auth-Forwarding",
+        "result": "PASS",
+        "evidence": "sdl_download, mureka_download, custom_download und save_track mit eigener Quelle gegen lokalen Echo-Server; Header sichtbar, Datei erzeugt"
+      },
+      {
+        "name": "Queue-Auth",
+        "result": "PASS",
+        "evidence": "2 Jobs, 2 done/0 error, 2 Dateien, Auth pro Job Cookie: auth-a/bestätigt"
+      },
+      {
+        "name": "Browser-UI",
+        "result": "PASS",
+        "evidence": "Optionen/Sprache/Quelle/Auth, Backend-Test/Übernehmen, eigene Quelle hinzufügen/wählen/speichern/Auth-Rundweg, Report 120 Einträge mit Auto-Scroll 585/871, OK/✕-Schließen, Hilfe, Copyright, Tooltips (OK/Resolve)"
+      },
+      {
+        "name": "Design-Vergleich",
+        "result": "PASS",
+        "evidence": "8 Dateien byte-identisch zur Web-Vorlage; index/components/api/track/queue/i18n nur additiv"
+      },
+      {
+        "name": "Desktop-Syntax/Paket",
+        "result": "PASS",
+        "evidence": "node --check desktop/electron/main.js und preload.js, JSON-Parse desktop/package.json"
+      }
+    ],
+    "not_run": [
+      "Vollständiges Electron-Fenster neu gestartet (Syntax/IPC geprüft; Desktop zuvor bereits verifiziert; Änderungen betreffen Web/Backend, nicht main.js)",
+      "Echter Live-Download von Suno mit echtem Konto/Link (keine Credentials; externe Quellen/AGB)",
+      "PHP-Lint (php nicht installiert) und Deploy auf die Domain (Remote-Schreibvorgang)",
+      "Git-Push (Remote-Schreibvorgang; lokal initialisiert/committet, Push ausstehend)"
+    ]
+  },
+  "git": {
+    "remote": "https://github.com/xfraggelpower666x/666_suno_downloader.git",
+    "branch": "666SOUNDsDESIGn",
+    "push": "not executed (remote write; awaiting explicit approval)",
+    "note": "Lokales Repo wird initialisiert/committet; der aktive gh-Account war nicht der Repo-Owner."
+  },
+  "domain": {
+    "host": "666-suno-downloader.666soundsdesign-broadcaster.com",
+    "cname": "CNAME",
+    "deploy": "not executed"
+  },
+  "runtime_ignored": [
+    "server/config.json",
+    "server/__pycache__/",
+    "downloads/",
+    "desktop/node_modules/"
+  ],
+  "notes": [
+    "Die .bak-v120-Dateien sind alte Web-Vorlagen-Backups und bleiben als Sicherung erhalten.",
+    "manifest.json ist selbst Teil der 51 Dateien; die 50/4.755.068 Bytes gelten ohne manifest.",
+    "Keine Tokens/Secrets im Repo; server/config.json bleibt gitignored."
+  ]
+}
