@@ -1,0 +1,125 @@
+/* ==========================================================================
+   666SOUNDsDESIGn · Suno Downloader – Web Edition
+   background.css  –  Bühne: 666SOUNDsDESIGn-Artwork, Scanlines, Signal-Feld
+
+   Das Artwork liegt in assets/artwork-1920.jpg (und -2560). Es wird als
+   fixierte, dunkle Bühne hinter der Seite gelegt; darüber Grid, Scanlines
+   und ein Neon-Schleier, damit die Bedienelemente lesbar bleiben.
+   ========================================================================== */
+
+/* ---------- Bühne ---------- */
+html{background:#05060a}
+body{
+  position:relative;
+  background:#05060a;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:-60px;
+  z-index:-3;
+  background:
+    url("../assets/artwork-1920.jpg") center 26% / cover no-repeat,
+    #05060a;
+  filter:saturate(1.1) contrast(1.04) brightness(.72);
+  transform:scale(1.04);
+  will-change:transform;
+}
+/* Neon-Schleier, Scanlines + Vignette: hält Text lesbar und gibt Tiefe */
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-2;
+  pointer-events:none;
+  background:
+    radial-gradient(1100px 620px at 50% 0%,rgba(56,241,255,.10),transparent 65%),
+    radial-gradient(900px 520px at 88% 28%,rgba(255,61,139,.10),transparent 62%),
+    radial-gradient(700px 500px at 8% 80%,rgba(139,92,255,.10),transparent 65%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 4px),
+    linear-gradient(180deg,rgba(5,6,10,.34) 0%,rgba(5,6,10,.58) 45%,rgba(5,6,10,.86) 100%);
+}
+
+/* ---------- Signal-Feld (Canvas, siehe js/atmos.js) ---------- */
+#signal{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  opacity:.5;
+}
+
+/* ---------- Kopf: Banner wird zum Fenster ins Artwork ---------- */
+.hero{
+  background:transparent;
+  border-bottom:1px solid rgba(56,241,255,.22);
+  box-shadow:0 24px 80px rgba(0,0,0,.6);
+}
+.hero-banner{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:68% 50%;
+  opacity:.58;
+  filter:saturate(1.18) contrast(1.06) brightness(1.0);
+  mix-blend-mode:normal;
+  pointer-events:none;
+}
+
+/* ---------- Hauptbereich: ruhige Fläche über der Bühne ---------- */
+.wrap::before{
+  background:radial-gradient(900px 520px at 50% 38%,rgba(7,8,13,.62),transparent 74%);
+}
+
+/* ---------- Karten: leichtes Glas über der Bühne ---------- */
+.card, .queue-panel{
+  background:linear-gradient(180deg,rgba(12,18,30,.90),rgba(8,11,18,.94));
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  border-color:rgba(124,158,224,.20);
+  box-shadow:0 24px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.bar{
+  background:linear-gradient(180deg,rgba(12,18,30,.94),rgba(8,11,18,.96));
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+.action-bar{
+  background:linear-gradient(180deg,rgba(5,6,10,0),rgba(5,6,10,.86) 55%,rgba(5,6,10,.98));
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+}
+.site-footer{
+  background:rgba(5,8,14,.9);
+  border-top-color:rgba(124,158,224,.18);
+}
+
+/* ---------- Ruhiger für schwache Geräte ---------- */
+@media (prefers-reduced-motion:reduce){
+  body::before{transform:none}
+  #signal{opacity:.28}
+}
+
+@media (max-width:760px){
+  body::before{
+    background-position:center 14%;
+    filter:brightness(.52) saturate(1.08);
+  }
+  .hero{min-height:0}
+  .hero-banner{object-position:70% 50%;opacity:.42}
+  #signal{opacity:.32}
+  .wrap::before{background:radial-gradient(600px 420px at 50% 28%,rgba(7,8,13,.7),transparent 74%)}
+}
+
+/* ---------- Hochauflösende Bühne (Retina / 4K) ---------- */
+@media (min-resolution:1.8dppx) and (min-width:1400px){
+  body::before{
+    background:
+      url("../assets/artwork-2560.jpg") center 26% / cover no-repeat,
+      #05060a;
+  }
+}

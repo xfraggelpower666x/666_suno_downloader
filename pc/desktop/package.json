@@ -1,0 +1,17 @@
+{
+  "name": "666-suno-downloader-desktop",
+  "productName": "Suno Downloader",
+  "version": "1.5.4",
+  "description": "Suno Downloader – Desktop (Electron) mit Web-UI und Python-Backend, 666SOUNDsDESIGn",
+  "main": "electron/main.js",
+  "author": "FRAGGELPOWER666 · 666SOUNDsDESIGn",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0"
+  }
+}

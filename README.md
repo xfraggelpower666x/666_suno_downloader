@@ -162,4 +162,11 @@ Banner-Fenster und Funktionalität der Desktop-App v1.5.1 bleiben erhalten.
   2×2-Grid-Ansicht, die Aktionsleiste wird nicht mehr fixiert, damit sie die
   Eingabe- und Download-Buttons nicht verdeckt.
 
+## PC-Paket
+
+Das eigenständige PC-Paket (Web-UI + Python-Backend + Electron) liegt in
+`pc/`. Start: `pc\desktop\start.bat` bzw. `cd pc\desktop` -> `npm install` ->
+`npm start`. Die Web-Root bleibt die Online-Web-Version; `pc\README.md` beschreibt
+das Paket.
+
 © 2026 FRAGGELPOWER666 · 666SOUNDsDESIGn
