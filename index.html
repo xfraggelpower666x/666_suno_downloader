@@ -28,7 +28,7 @@
   <!-- ===================== Kopf / HUD ===================== -->
   <header class="hero">
     <div class="hero-glow"></div>
-    <img class="hero-banner" id="bannerImg" src="assets/hero-neon-bg.jpg" alt="" aria-hidden="true">
+    <img class="hero-banner" id="bannerImg" src="assets/banner-artwork-1920x420.jpg" alt="" aria-hidden="true">
     <div class="hero-grid" aria-hidden="true"></div>
 
     <div class="hero-top">
@@ -58,9 +58,9 @@
       <div class="hero-actions">
         <span class="badge" id="ffmpegBadge" data-i18n="badge.checking">checking ffmpeg…</span>
         <span class="badge" id="netBadge">checking backend…</span>
-        <button class="icon-btn" id="btnHelp" data-i18n-title="btn.help" data-tip-key="tip.help" title="Help" aria-label="Help">?</button>
-                <button class="icon-btn" id="btnCopyright" data-i18n-title="btn.copyright" data-tip-key="tip.copyright" title="©" aria-label="Copyright">©</button>
-                <button class="icon-btn" id="btnOptions" data-i18n-title="btn.options" data-tip-key="tip.options" title="Options" aria-label="Options">⚙</button>
+        <button class="icon-btn" id="btnHelp" data-i18n-title="btn.help" title="Help" aria-label="Help">?</button>
+        <button class="icon-btn" id="btnCopyright" data-i18n-title="btn.copyright" title="©" aria-label="Copyright">©</button>
+        <button class="icon-btn" id="btnOptions" data-i18n-title="btn.options" title="Options" aria-label="Options">⚙</button>
       </div>
     </div>
 
@@ -87,7 +87,8 @@
         <div class="hud-row"><span data-i18n="hud.ffmpeg">Media Engine</span><b id="ffmpegBadgeHud" class="badge checking">—</b></div>
         <div class="hud-row"><span data-i18n="hud.backend">Backend</span><b id="netBadgeHud" class="badge checking">—</b></div>
         <div class="hud-row"><span data-i18n="hud.mode">Access Mode</span><b class="val ok">PUBLIC</b></div>
-        <div class="hud-row"><span data-i18n="hud.build">Build</span><b class="val mono">WEB 2.0.0</b></div>
+                <div class="hud-row"><span data-i18n="hud.policy">Policy</span><b class="val ok">PUBLIC SHARE ONLY</b></div>
+                <div class="hud-row"><span data-i18n="hud.build">Build</span><b class="val mono">WEB 2.0.0</b></div>
         <div class="hud-foot" data-i18n="hud.foot">Public songs only, which you are allowed to keep.</div>
       </aside>
     </div>
@@ -116,10 +117,10 @@
         </header>
 
         <div class="bar">
-          <input id="link" type="url" data-i18n-placeholder="link.placeholder" data-tip-key="tip.entry"
-                           placeholder="https://suno.com/s/…  ·  /song/…  ·  /hook/…  ·  or song ID"
-                           autocomplete="off" spellcheck="false" aria-label="Suno link">
-                    <button id="btnResolve" data-tip-key="tip.resolve"><span data-i18n="btn.resolve">Resolve</span> <span class="btn-arrow" aria-hidden="true">↗</span></button>
+          <input id="link" type="url" data-i18n-placeholder="link.placeholder"
+                 placeholder="https://suno.com/s/…  ·  /song/…  ·  /hook/…  ·  or song ID"
+                 autocomplete="off" spellcheck="false" aria-label="Suno link">
+          <button id="btnResolve"><span data-i18n="btn.resolve">Resolve</span> <span class="btn-arrow" aria-hidden="true">↗</span></button>
         </div>
         <div class="hint" data-i18n="hint.link">Akzeptiert Kurzlinks, Song-Links, Hook-Links und reine IDs. Nur öffentliche Songs.</div>
 
@@ -152,12 +153,12 @@
             </div>
           </div>
           <div class="row">
-                      <button id="btnDl" data-tip-key="tip.orig"><span data-i18n="btn.original">Download original</span></button>
-                      <button class="ghost" id="btnMp3" data-tip-key="tip.mp3"><span class="btn-icon" aria-hidden="true">♪</span><span data-i18n="btn.mp3">MP3</span> <span id="mp3BrLabel">320</span></button>
-                      <button class="ghost" id="btnWav" data-tip-key="tip.wav"><span class="btn-icon" aria-hidden="true">▤</span><span data-i18n="btn.wav">WAV</span></button>
-                      <button class="ghost" id="btnMp4" data-tip-key="tip.mp4"><span class="btn-icon" aria-hidden="true">▶</span><span data-i18n="btn.mp4">MP4</span></button>
-                      <label class="chk" data-tip-key="tip.cover"><input type="checkbox" id="coverChk" checked> <span data-i18n="chk.cover">Cover + tags</span></label>
-                    </div>
+            <button id="btnDl"><span data-i18n="btn.original">Download original</span></button>
+            <button class="ghost" id="btnMp3"><span class="btn-icon" aria-hidden="true">♪</span><span data-i18n="btn.mp3">MP3</span> <span id="mp3BrLabel">320</span></button>
+            <button class="ghost" id="btnWav"><span class="btn-icon" aria-hidden="true">▤</span><span data-i18n="btn.wav">WAV</span></button>
+            <button class="ghost" id="btnMp4"><span class="btn-icon" aria-hidden="true">▶</span><span data-i18n="btn.mp4">MP4</span></button>
+            <label class="chk"><input type="checkbox" id="coverChk" checked> <span data-i18n="chk.cover">Cover + tags</span></label>
+          </div>
           <div class="progress-row">
             <div class="progress"><div class="progress-bar" id="dlBar"></div></div>
             <span class="progress-pct" id="dlPct">–</span>
@@ -178,23 +179,23 @@
         </header>
 
         <label class="sr-only" for="links" data-i18n="queue.title">Queue</label>
-        <textarea id="links" data-i18n-placeholder="queue.placeholder" data-tip-key="tip.q_links"
-                          placeholder="Mehrere Links – einer pro Zeile:&#10;https://suno.com/s/…&#10;https://suno.com/song/…&#10;https://suno.com/playlist/…   (ganze öffentliche Playlist)"></textarea>
+        <textarea id="links" data-i18n-placeholder="queue.placeholder"
+                  placeholder="Mehrere Links – einer pro Zeile:&#10;https://suno.com/s/…&#10;https://suno.com/song/…&#10;https://suno.com/playlist/…   (ganze öffentliche Playlist)"></textarea>
 
-                <div class="q-btns">
-                  <button id="btnQueue" data-tip-key="tip.q_add"><span class="btn-icon" aria-hidden="true">+</span><span data-i18n="btn.queue">Alle in Warteschlange</span></button>
-                  <button class="ghost" id="btnCancel" data-tip-key="tip.q_cancel" data-i18n="btn.cancel">Wartende abbrechen</button>
-                  <button class="ghost" id="btnClear" data-tip-key="tip.q_clear" data-i18n="btn.clear">Fertige leeren</button>
-                  <button class="ghost" id="btnOpenFolder" data-tip-key="tip.open_folder" data-i18n="btn.openFolder">Ordner öffnen</button>
-                  <label class="chk" data-tip-key="tip.cover"><input type="checkbox" id="qCover" checked> <span data-i18n="chk.cover">Cover + Tags</span></label>
-                  <label class="sr-only" for="qFormat" data-i18n="queue.title">Queue</label>
-                  <select id="qFormat" aria-label="Format" data-tip-key="tip.q_format">
-                    <option value="mp3">MP3</option>
-                    <option value="wav">WAV</option>
-                    <option value="original">Original</option>
-                    <option value="mp4">MP4</option>
-                  </select>
-                </div>
+        <div class="q-btns">
+          <button id="btnQueue"><span class="btn-icon" aria-hidden="true">+</span><span data-i18n="btn.queue">Alle in Warteschlange</span></button>
+          <button class="ghost" id="btnCancel" data-i18n="btn.cancel">Wartende abbrechen</button>
+          <button class="ghost" id="btnClear" data-i18n="btn.clear">Fertige leeren</button>
+          <button class="ghost" id="btnOpenFolder" data-i18n="btn.openFolder">Ordner öffnen</button>
+          <label class="chk"><input type="checkbox" id="qCover" checked> <span data-i18n="chk.cover">Cover + Tags</span></label>
+          <label class="sr-only" for="qFormat" data-i18n="queue.title">Queue</label>
+          <select id="qFormat" aria-label="Format">
+            <option value="mp3">MP3</option>
+            <option value="wav">WAV</option>
+            <option value="original">Original</option>
+            <option value="mp4">MP4</option>
+          </select>
+        </div>
 
         <div id="qList" class="q-list"></div>
         <div class="note" id="note" data-i18n="note.text">Nur öffentliche Songs, die du behalten darfst. Downloads landen im Download-Ordner aus den Optionen.</div>
@@ -206,8 +207,8 @@
   <!-- ===================== Aktionsleiste ===================== -->
   <footer class="action-bar">
     <div class="action-inner">
-      <button id="btnStart" class="start-btn" data-tip-key="tip.start"><span data-i18n="btn.start">START</span> <span class="btn-arrow" aria-hidden="true">▶</span></button>
-            <button id="btnQuit" class="ghost quit-btn" data-tip-key="tip.quit" data-i18n="btn.quit">Beenden</button>
+      <button id="btnStart" class="start-btn"><span data-i18n="btn.start">START</span> <span class="btn-arrow" aria-hidden="true">▶</span></button>
+      <button id="btnQuit" class="ghost quit-btn" data-i18n="btn.quit">Beenden</button>
       <span class="action-state"><span class="pulse-dot" aria-hidden="true"></span><span data-i18n="action.ready">READY</span></span>
     </div>
   </footer>
@@ -241,7 +242,7 @@
   <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
     <div class="ov-head">
       <h2 id="ovTitle" data-i18n="ov.title">Optionen</h2>
-      <button class="icon-btn" id="ovClose" data-tip-key="tip.close" title="Close" aria-label="Close">✕</button>
+      <button class="icon-btn" id="ovClose" title="Close" aria-label="Close">✕</button>
     </div>
     <div class="ov-body">
       <section class="ov-section">
@@ -266,37 +267,52 @@
       </section>
 
       <section class="ov-section">
-              <h3 data-i18n="ov.source">Quelle</h3>
-              <p class="ov-desc" data-i18n="ov.sourcedesc">Mehrere Quellen zur Auswahl – oder eigene eintragen.</p>
-              <label class="sr-only" for="sourceSelect" data-i18n="ov.source">Quelle</label>
-              <select id="sourceSelect" class="source-select" data-tip-key="tip.source"></select>
-              <div class="source-desc" id="sourceDesc"></div>
-              <div class="src-tools">
-                <button class="ghost" id="srcAdd" type="button" data-i18n="ov.source_add" data-tip-key="tip.source_add">Quelle hinzufügen</button>
-                <button class="ghost" id="srcEdit" type="button" data-i18n="ov.source_edit" data-tip-key="tip.source_edit">Bearbeiten</button>
-                <button class="ghost" id="srcDel" type="button" data-i18n="ov.source_del" data-tip-key="tip.source_del">Löschen</button>
-              </div>
-              <div class="custom-row" id="customRow">
-                <label class="sr-only" for="customSource" data-i18n="ov.source">Quelle</label>
-                <input id="customSource" placeholder="https://my-proxy.example/api/suno" spellcheck="false" autocomplete="off" data-tip-key="tip.custom_source">
-              </div>
-              <div class="lb-row">
-                <label class="src-field">
-                  <span data-i18n="ov.local_backend">Eigenes lokales Backend (optional)</span>
-                  <input id="ovLocalBackend" placeholder="http://127.0.0.1:8777" spellcheck="false" autocomplete="off" data-tip-key="tip.local_backend">
-                </label>
-                <label class="src-field src-port">
-                  <span data-i18n="ov.local_port">Port</span>
-                  <input id="ovLocalPort" type="number" min="0" max="65535" step="1" placeholder="8777" data-tip-key="tip.local_port">
-                </label>
-              </div>
-              <p class="ov-desc" data-i18n="ov.local_backend_hint">Adresse deines eigenen Suno-Downloader-Servers (z.B. http://127.0.0.1:8777). Ist sie gesetzt, erscheint er als eigene Quelle in der Liste.</p>
-              <label class="src-field">
-                <span data-i18n="ov.source_auth">Auth (optional, für die ausgewählte Quelle)</span>
-                <input id="ovSourceAuth" placeholder="Cookie: …  |  Authorization: Bearer …  |  X-API-Key: …" spellcheck="false" autocomplete="off" data-tip-key="tip.source_auth">
-              </label>
-              <p class="ov-desc" data-i18n="ov.source_auth_hint">Die Auth-Info wird mit Auflösung und Download an die Quelle gesendet. Das Backend muss sie weiterreichen; ohne Unterstützung bleibt der Download wie bisher.</p>
-            </section>
+        <h3 data-i18n="ov.source">Quelle</h3>
+        <p class="ov-desc" data-i18n="ov.sourcedesc">Mehrere Quellen zur Auswahl – oder eigene eintragen.</p>
+        <div class="source-list" id="sourceList"></div>
+                <div class="src-tools">
+                  <button class="ghost" id="srcAdd" type="button" data-i18n="ov.source_add">Quelle hinzufügen</button>
+                  <button class="ghost" id="srcEdit" type="button" data-i18n="ov.source_edit">Bearbeiten</button>
+                  <button class="ghost" id="srcDel" type="button" data-i18n="ov.source_del">Löschen</button>
+                </div>
+                <div class="src-form" id="srcForm" hidden>
+                  <label class="src-field">
+                    <span data-i18n="ov.source_url">Basis-URL</span>
+                    <input id="srcUrl" placeholder="https://my-proxy.example/api/suno" spellcheck="false" autocomplete="off">
+                  </label>
+                  <label class="src-field">
+                    <span data-i18n="ov.source_name">Name</span>
+                    <input id="srcName" placeholder="Mein Proxy" spellcheck="false" autocomplete="off">
+                  </label>
+                  <label class="src-field">
+                    <span data-i18n="ov.source_kind">Art</span>
+                    <select id="srcKind">
+                      <option value="custom" data-i18n="ov.source_kind_custom">Eigener Proxy (POST /download mit url)</option>
+                      <option value="sunodownload" data-i18n="ov.source_kind_sdl">sunodownload.io-kompatibel (POST an die URL)</option>
+                      <option value="localbackend" data-i18n="ov.source_kind_local">Eigenes lokales Backend (Suno-Downloader-Server)</option>
+                    </select>
+                  </label>
+                  <div class="src-form-foot">
+                    <button class="ghost" id="srcFormCancel" type="button" data-i18n="ov.cancel">Abbrechen</button>
+                    <button id="srcFormSave" type="button" data-i18n="ov.ok">OK</button>
+                  </div>
+                </div>
+                <div class="custom-row" id="customRow">
+                  <label class="sr-only" for="customSource" data-i18n="ov.source">Quelle</label>
+                  <input id="customSource" placeholder="https://my-proxy.example/api/suno" spellcheck="false" autocomplete="off">
+                </div>
+                <div class="lb-row">
+                  <label class="src-field">
+                    <span data-i18n="ov.local_backend">Eigenes lokales Backend (optional)</span>
+                    <input id="ovLocalBackend" placeholder="http://127.0.0.1:8777" spellcheck="false" autocomplete="off">
+                  </label>
+                  <label class="src-field src-port">
+                    <span data-i18n="ov.local_port">Port</span>
+                    <input id="ovLocalPort" type="number" min="0" max="65535" step="1" placeholder="8777">
+                  </label>
+                </div>
+                <p class="ov-desc" data-i18n="ov.local_backend_hint">Adresse deines eigenen Suno-Downloader-Servers (z.B. http://127.0.0.1:8777). Ist sie gesetzt, erscheint er als eigene Quelle in der Liste.</p>
+      </section>
 
       <section class="ov-section">
         <h3 data-i18n="ov.more">Weitere</h3>
@@ -310,89 +326,34 @@
         </div>
       </section>
 
-            <section class="ov-section" id="backendSection">
-              <h3 data-i18n="ov.backend">Server / Backend</h3>
-              <p class="ov-desc" data-i18n="ov.backenddesc">Backend-Adresse einstellen, Verbindung prüfen, Start/Beenden und Werte aus dem Backend in die Felder übernehmen.</p>
-              <label class="src-field">
-                <span data-i18n="ov.backend_url">Backend-URL (API)</span>
-                <input id="beApi" placeholder="https://api.example.org/api  oder  http://127.0.0.1:8777/api" spellcheck="false" autocomplete="off" data-tip-key="tip.backend">
-              </label>
-              <div class="be-row">
-                <button class="ghost" id="beTest" type="button" data-i18n="ov.backend_test" data-tip-key="tip.be_test">Verbinden / Testen</button>
-                <button class="ghost" id="beStart" type="button" data-i18n="ov.backend_start" data-tip-key="tip.be_start">Starten</button>
-                <button class="ghost" id="beStop" type="button" data-i18n="ov.backend_stop" data-tip-key="tip.be_stop">Beenden</button>
-                <button class="be-primary" id="beTransfer" type="button" data-i18n="ov.backend_transfer" data-tip-key="tip.be_transfer">Übernehmen</button>
-              </div>
-              <div class="be-status" id="beStatus">—</div>
-              <p class="ov-desc" data-i18n="ov.backend_hint">Start/Beenden ruft <code>/backend/start</code> bzw. <code>/backend/stop</code> an. Unterstützt das Backend das nicht, bleibt der Status sichtbar und die Test-/Übernehmen-Funktion bleibt nutzbar.</p>
-            </section>
-
-            <section class="ov-section">
-              <h3 data-i18n="ov.outdir">Download-Ordner</h3>
+      <section class="ov-section">
+        <h3 data-i18n="ov.outdir">Download-Ordner</h3>
         <p class="ov-desc" data-i18n="ov.outdirdesc">Leer = Standard (downloads neben der App). Gilt für Einzel- und Queue-Downloads.</p>
         <div class="custom-row show">
           <label class="sr-only" for="ovOutDir" data-i18n="ov.outdir">Download-Ordner</label>
           <input id="ovOutDir" placeholder="z.B. F:/Suno/Downloads" spellcheck="false" autocomplete="off">
-          <button class="ghost" id="ovPickDir" type="button" data-tip="Ordner wählen (nur Desktop)" title="Choose folder">…</button>
+          <button class="ghost" id="ovPickDir" type="button" title="Choose folder">…</button>
         </div>
       </section>
     </div>
     <div class="ov-foot">
       <span class="ov-path" id="ovPath"></span>
-      <button class="ghost" id="ovCancel" data-tip-key="tip.cancel" data-i18n="ov.cancel">Abbrechen</button>
-            <button id="ovOk" data-tip-key="tip.save" data-i18n="ov.ok">OK</button>
+      <button class="ghost" id="ovCancel" data-i18n="ov.cancel">Abbrechen</button>
+      <button id="ovOk" data-i18n="ov.ok">OK</button>
     </div>
   </div>
-    </div>
+  </div>
 
-    <!-- ===================== Overlay: Eigene Quelle ===================== -->
-    <div class="overlay" id="srcFormOverlay" aria-hidden="true">
-      <div class="overlay-panel overlay-panel-sm" role="dialog" aria-modal="true" aria-labelledby="srcFormTitle">
-        <div class="ov-head">
-          <h2 id="srcFormTitle" data-i18n="ov.source_add">Quelle hinzufügen</h2>
-          <button class="icon-btn" id="srcFormClose" data-tip-key="tip.close" title="Close" aria-label="Close">✕</button>
-        </div>
-        <div class="ov-body">
-          <label class="src-field">
-            <span data-i18n="ov.source_url">Basis-URL</span>
-            <input id="srcUrl" placeholder="https://my-proxy.example/api/suno" spellcheck="false" autocomplete="off">
-          </label>
-          <label class="src-field">
-            <span data-i18n="ov.source_name">Name</span>
-            <input id="srcName" placeholder="Mein Proxy" spellcheck="false" autocomplete="off">
-          </label>
-          <label class="src-field">
-            <span data-i18n="ov.source_kind">Art</span>
-            <select id="srcKind">
-              <option value="custom" data-i18n="ov.source_kind_custom">Eigener Proxy (POST /download mit url)</option>
-              <option value="sunodownload" data-i18n="ov.source_kind_sdl">sunodownload.io-kompatibel (POST an die URL)</option>
-              <option value="localbackend" data-i18n="ov.source_kind_local">Eigenes lokales Backend (Suno-Downloader-Server)</option>
-            </select>
-          </label>
-          <label class="src-field">
-            <span>Auth (optional)</span>
-            <input id="srcAuth" placeholder="Cookie: …  |  Authorization: Bearer …  |  X-API-Key: …" spellcheck="false" autocomplete="off" data-tip-key="tip.source_auth">
-          </label>
-          <p class="ov-desc" data-i18n="ov.source_auth_hint">Die Auth-Info wird mit Auflösung und Download an die Quelle gesendet. Das Backend muss sie weiterreichen; ohne Unterstützung bleibt der Download wie bisher.</p>
-        </div>
-        <div class="ov-foot">
-          <button class="ghost" id="srcFormCancel" type="button" data-i18n="ov.cancel">Abbrechen</button>
-          <button id="srcFormSave" type="button" data-tip-key="ov.ok" data-i18n="ov.ok">OK</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===================== Overlay: Download-Bericht (v1.2.0) ===================== -->
+  <!-- ===================== Overlay: Download-Bericht (v1.2.0) ===================== -->
   <div class="overlay" id="reportOverlay" aria-hidden="true">
     <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
       <div class="ov-head">
         <h2 id="reportTitle" data-i18n="report.title">Download-Bericht</h2>
-        <button class="icon-btn" id="reportClose" data-tip-key="tip.close" title="Close" aria-label="Close">✕</button>
+        <button class="icon-btn" id="reportClose" title="Close" aria-label="Close">✕</button>
       </div>
       <div class="ov-body" id="reportBody"></div>
       <div class="ov-foot">
-        <button id="reportOk" data-tip-key="tip.close" data-i18n="report.close">Schließen</button>
-        <button id="reportOk2" data-tip-key="ov.ok" data-i18n="ov.ok">OK</button>
+        <button id="reportOk" data-i18n="report.close">Schließen</button>
       </div>
     </div>
   </div>
@@ -402,12 +363,12 @@
   <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <div class="ov-head">
       <h2 id="helpTitle" data-i18n="help.title">Hilfe – Suno Downloader</h2>
-      <button class="icon-btn" id="helpClose" data-tip-key="tip.close" title="Close" aria-label="Close">✕</button>
+      <button class="icon-btn" id="helpClose" title="Close" aria-label="Close">✕</button>
     </div>
     <div class="ov-body" id="helpBody"></div>
     <div class="ov-foot">
       <span class="ov-path"></span>
-      <button id="helpOk" class="ghost" data-tip-key="ov.ok" data-i18n="ov.ok">OK</button>
+      <button id="helpOk" class="ghost" data-i18n="ov.ok">OK</button>
     </div>
   </div>
 </div>
@@ -417,12 +378,12 @@
   <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
     <div class="ov-head">
       <h2 id="copyTitle" data-i18n="copyright.title">Copyright &amp; Rechte</h2>
-      <button class="icon-btn" id="copyClose" data-tip-key="tip.close" title="Close" aria-label="Close">✕</button>
+      <button class="icon-btn" id="copyClose" title="Close" aria-label="Close">✕</button>
     </div>
     <div class="ov-body" id="copyBody"></div>
     <div class="ov-foot">
       <span class="ov-path" id="copyPath"></span>
-      <button id="copyOk" class="ghost" data-tip-key="ov.ok" data-i18n="ov.ok">OK</button>
+      <button id="copyOk" class="ghost" data-i18n="ov.ok">OK</button>
     </div>
   </div>
 </div>
@@ -434,7 +395,6 @@
 <script src="js/progress.js"></script>
 <script src="js/track.js"></script>
 <script src="js/queue.js"></script>
-<script src="js/tooltip.js"></script>
 <script src="js/overlays.js"></script>
 <script src="js/app.js"></script>
 <script src="js/atmos.js"></script>

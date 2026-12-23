@@ -38,8 +38,8 @@ if ($route === '') {
 }
 $route = preg_replace('#[^a-zA-Z0-9_\-/]#', '', $route);
 
-$ALLOWED_GET  = ['health', 'version', 'config', 'queue', 'dlprogress', 'probe', 'backend/status'];
-$ALLOWED_POST = ['config', 'resolve', 'download', 'queue/add', 'queue/cancel', 'queue/clear', 'backend/start', 'backend/stop'];
+$ALLOWED_GET  = ['health', 'version', 'config', 'queue', 'dlprogress', 'probe'];
+$ALLOWED_POST = ['config', 'resolve', 'download', 'queue/add', 'queue/cancel', 'queue/clear'];
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 

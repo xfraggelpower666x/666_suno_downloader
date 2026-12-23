@@ -15,7 +15,7 @@
   function initAssets() {
     var banner = $("bannerImg");
     if (banner) {
-      banner.src = "assets/hero-neon-bg.jpg";   // Ausschnitt aus dem 666SOUNDsDESIGn-Artwork
+      banner.src = "assets/banner-artwork-1920x420.jpg";   // Ausschnitt aus dem 666SOUNDsDESIGn-Artwork
     }
     var logo = $("logoImg");
     if (logo) logo.src = "assets/logo-dj-emblem-256.png";

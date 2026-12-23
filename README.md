@@ -1,212 +1,172 @@
-# Suno Downloader – Web + Desktop (666SOUNDsDESIGn)
+# Suno Downloader – Web Edition (Cyber Design)
 
-Eine Anwendung aus drei Teilen: **Web-UI** (`index.html` + CSS/JS), **Python-Backend**
-(`server/server.py`) und **Desktop-Fenster** (Electron, nutzt die Web-UI). Es wurde
-kein neues Design gebaut – das bestehende Cyber-Design bleibt erhalten. Neu sind
-additive Funktionen (Tooltips, Overlay-Dialoge, Backend-Steuerung, Auth-Rundweg,
-eigene Quellen).
+Eigenständige Website-Fassung des Suno Downloaders (666SOUNDsDESIGn).
+Vollständige HTML-Struktur mit getrennten CSS- und JS-Dateien – **kein One-File-HTML**.
+Zum Hochladen auf eine eigene Domain gedacht.
 
-**Kurz gesagt:** Link oder Song-ID einfügen, auflösen, Download starten oder mehrere
-Links in die Warteschlange geben. Der Server kann im Desktop mit „Starten/Beenden“
-gestartet/beendet werden; im reinen Web-Modus ist „Beenden“ deaktiviert, weil der
-Web-Server seine eigene Oberfläche mitbringt.
+- Kein Login, kein Konto, keine Tokens – öffentliche Endpunkte wie im Browser.
+- Nur öffentliche Songs, die man behalten darf.
+- Farbcode der Fortschrittsbalken: **Download = pink**, **Konvertierung = cyan**, **fertig = cyan/grün**.
 
-## Kurzstart
+## Cyber Design (v2.0.0)
 
-### Web (lokal)
+Die Seite ist als „Cyberstream Cockpit" gestaltet:
 
-```bat
-cd /d "F:\HERMES AGENT - PROJECTS\666_suno_downloader"
-python server/server.py --port 8777
-```
+- Neon-Cyber-Look mit Cyan/Pink/Violett, Glasflächen, Scanlines, Grid und Canvas-Signal-Feld.
+- HUD-Kopf mit Systemstatus (ffmpeg, Backend, Zugriffsmodus, Build), Ticker und Navigation.
+- Zwei-Spalten-Workspace: **01 Linkauflösung** (Vorschau-Karte, Cover, Lyrics, Download-Formate) und **02 Warteschlange** (Batch-Input, Format, Jobs, Fortschritt).
+- Große, sticky START-/Beenden-Leiste; auf Mobilgeräten als normaler Fluss (kein Overlay über den Knöpfen).
+- Responsiv bis 360 px, `prefers-reduced-motion` unterstützt, Tastatur-Fokus sichtbar.
+- Deutsches Standard-Layout, Englisch über die Optionen (⚙) wählbar.
 
-Dann im Browser: `http://127.0.0.1:8777/`
-(Der Start ist auch über `start-web.bat` möglich, sofern vorhanden.)
+### v1.2.0 – Quellen, lokales Backend, Bericht
+- Quellen: automatisch, sunodownload.io, murekadownloader.com, nur Suno, eigene URL und lokales Backend.
+- Eigene Quellen hinzufügen/bearbeiten/löschen; lokales Backend und Port konfigurierbar.
+- Optionen: Auto-Cover, Auto-Lyrics, MP3-Bitrate, Sprache und Ausgabeordner (Desktop).
+- Warteschlange: `with_cover`/`with_lyrics`, Versuchszähler und Abschlussbericht mit Dateien/Fehlern.
+- Backend v1.5.3 liefert `auto_cover`, `auto_lyrics`, `local_backend`, `local_port` und `sources`; `api/queue/add` akzeptiert `with_cover`/`with_lyrics`.
+- Cloudflare Pages: `BACKEND_URL` ohne `/api`-Suffix; der Proxy hängt `/api/*` daran an.
 
-### Desktop (Electron)
+### Verlinkung
 
-```bat
-cd /d "F:\HERMES AGENT - PROJECTS\666_suno_downloader\desktop"
-npm install
-npm start
-```
+Die Seiten des Universums verlinken auf die vollständigen Domain-URLs:
 
-Oder doppelklick auf `desktop\start.bat`: prüft Node, installiert Electron beim
-ersten Start einmalig (~115 MB), startet das Backend auf einem freien Port und
-öffnet das Fenster. Die Web-UI läuft im Fenster; Start/Stop des Backends läuft
-über IPC, damit das Fenster offen bleibt.
-
-**Voraussetzungen:** Windows 10/11, Node.js LTS (ab 18), Python 3.9+ (wird zur
-Laufzeit gesucht), ffmpeg für MP3/WAV-Konvertierung (empfohlen, optional für
-Original-Downloads).
-
-## Design und Farben (erhalten)
-
-Die Design-Basis ist `suno-downloader-web (2).zip`. Verglichen nach dem Bau:
-
-| Datei | Zustand |
+| Bereich | URL |
 |---|---|
-| `css/base.css` | byte-identisch zur Web-Vorlage |
-| `css/layout.css` | byte-identisch |
-| `css/background.css` | byte-identisch |
-| `js/i18n.js` | byte-identisch |
-| `js/progress.js` | byte-identisch |
-| `js/atmos.js` | byte-identisch |
-| `js/app.js` | byte-identisch |
-| `data/copyright-card.json` | byte-identisch |
+| Webradio | https://webradio.666soundsdesign-broadcaster.com/ |
+| WEBLYVRA | https://weblyvra.666soundsdesign-broadcaster.com/ |
+| Artist Discovery | https://weblyvra.666soundsdesign-broadcaster.com/artist-discovery/ |
+| PSY-ENGINE | https://weblyvra.666soundsdesign-broadcaster.com/psy-engine/ |
 
-`index.html`, `css/components.css`, `js/api.js`, `js/track.js`, `js/queue.js` und
-`data/i18n.json` enthalten **nur additive** Änderungen (Tooltips, Overlay-Skalierung,
-Backend-Bereich, Auth-Parameter, neue Texte). Farben und das bestehende Layout
-wurden nicht umgebaut.
+Die Links öffnen sich in einem neuen Tab (`rel="noopener noreferrer"`). Die eigene Site
+nutzt relative Assets/Pfade und kann daher in jedem Subdirectory der Domain liegen.
 
-Farbkante der Vorlage: Hintergrund `#05060a`, Cyan `#38f1ff`, Pink `#ff3d8b`,
-Violett `#8b5cff`, Lime `#7dff9b`; Fortschritt = pink, Konvertierung = cyan,
-fertig = cyan/grün.
+## GitHub & Cloudflare Pages (Auto-Deploy)
 
-Die `-cyan`-Vorlage (`suno-downloader-web-cyan (2).zip`) ist eine ältere Variante
-mit anderem CSS-Inhalt; sie wurde **nicht** in das Projekt gemischt. Die aktuelle
-Farbzusammenstellung bleibt so wie sie ist.
+Das Projekt liegt im GitHub-Repo `xfraggelpower666x/666_suno_downloader` auf dem
+Branch `666SOUNDsDESIGn`. Cloudflare Pages kann diesen Repo verbinden und bei jedem
+Push automatisch ausrollen:
 
-Das referenzierte Bild `banner-gui-1500.png` ist ein Neon-Logo/Banner
-„SUNO DOWNLOADER“ – kein UI-Screenshot und kein Layout-Mockup. Das Projekt nutzt
-die passenden Banner-/Logo-Assets (`banner-neon-1400.png`, `banner-wide-1400.png`,
-`logo-dj-emblem-*.png`, `logo-icon-256.png`); ein Bild-IN-in-Layout wurde nicht
-erzwungen. Falls ein anderes Bild gemeint war, bitte anhängen – dann prüfe ich es
-gegen das bestehende Design.
+1. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** →
+   **Connect to Git**.
+2. Repository `xfraggelpower666x/666_suno_downloader` wählen und Branch
+   `666SOUNDsDESIGn` als Production-Branch setzen.
+3. Build-Setup:
+   - Framework Preset: **None**
+   - Build Command: `none`
+   - Build Output Directory: `/`
+   - Root Directory: `/` (leer lassen, wenn das Repo-Wurzelverzeichnis die Site enthält)
+4. Environment Variable (Secret): `BACKEND_URL` = direkte Backend-URL,
+   z. B. `https://api.dein-backend.tld` **ohne** `/api`-Suffix.
+5. **Save and Deploy**. Ab jetzt deployt Cloudflare bei jedem Push auf
+   `666SOUNDsDESIGn` automatisch; PRs/Branches erhalten Preview-Deployments.
 
-## Was neu ist (2.2.0)
+Wichtig: Cloudflare Pages kann PHP nicht ausführen. `api/index.php` ist für
+Shared Hosting gedacht. Auf Pages übernimmt `functions/api/[[path]].js` die
+Routierung und proxied `/api/*` an `BACKEND_URL`. `BACKEND_URL` darf nicht der
+selbe `/api`-Router sein (sonst Loop). Wenn das Backend bleibt, weil du PHP-
+Hosting nutzt, dann den Frontend-Teil statisch auf die PHP-Domain legen bzw.
+`data-api` auf die Backend-URL setzen – oder Pages ganz weglassen.
 
-- **Eigene Quellen mit Auth:** Der Auth-Wert einer eigenen Quelle wird in der
-  Konfiguration gespeichert, über `/api/config` ausgeliefert und bei Auflösung,
-  Download und Queue-Job verwendet. Der Rundweg ist geprüft (UI hinzufügen →
-  auswählen → speichern → Backend zeigt den Auth-Wert).
-- **Tooltips:** Bei Mausover und Tastaturfokus, per `data-tip-key`/`data-tip`,
-  ohne die Klickfläche zu blocken. Der fehlende Schlüssel `tip.ok` ist auf
-  `ov.ok` korrigiert; der Tooltip zeigt also „OK“ statt des technischen Schlüssels.
-- **Overlay-Fenster:** Alle Dialoge haben ✕ und OK/Abbrechen, Fokus-Falle,
-  Body-Scroll und einen Scrollbalken. Der Abschlussbericht scrollt beim Öffnen
-  automatisch nach unten (neueste Meldungen) und hat bei viel Inhalt einen
-  Bedienungs-Scrollbalken.
-- **Server / Backend:** Bereich mit Backend-URL, „Verbinden / Testen“, „Starten“,
-  „Beenden“ und „Übernehmen“ (Konfiguration aus dem Backend in die Felder). Im
-  Desktop startet/stoppt der Electron-Main-Process das Python-Backend; im reinen
-  Web-Modus sind Start/Stop nicht selbstständig möglich (Status wird angezeigt).
-- **Sprache:** Deutsch ist Standard, Englisch über die Optionen wählbar.
-- **Queue/Auth:** Der Queue-Worker überträgt die Auth pro Job; die Quelle und der
-  Auth-Wert werden beim Add mitgegeben.
-
-## Backend, Start/Stop und Auth
-
-Backend-Endpunkte (optional für Start/Stop):
+## Ordnerstruktur
 
 ```
-GET  /api/backend/status
-POST /api/backend/start
-POST /api/backend/stop
-GET  /api/health
-GET/POST /api/config
-POST /api/resolve
-POST /api/download
-POST /api/queue/add
-POST /api/queue/cancel
-POST /api/queue/clear
-GET  /api/queue
+suno-downloader-web/
+├── index.html            Seitengerüst (Header, Hero, Main, Footer, Overlays)
+├── .htaccess             hübsche URLs, Caching, Sicherheit
+├── assets/               Banner + Logos + Artwork
+├── css/
+│   ├── base.css          Design-Tokens, Reset, Typografie, Basis-Komponenten
+│   ├── layout.css        Hero, Nav, Ticker, Raster, Aktionsleiste, Footer
+│   ├── components.css    Buttons, Karte, Fortschritt, Queue, Overlays
+│   └── background.css    Artwork-Bühne, Scanlines, Canvas-Fläche
+├── js/
+│   ├── i18n.js           Sprachschicht (DE Standard, EN wählbar)
+│   ├── api.js            Backend-Zugriff (Basis konfigurierbar)
+│   ├── progress.js       Fortschritt, Balkenfarben, Abschluss-Sound
+│   ├── track.js          Link auflösen, Vorschau, Download
+│   ├── queue.js          Warteschlange und Meldungen
+│   ├── overlays.js       Optionen, Hilfe, Copyright-Karte
+│   ├── app.js            Start und Verdrahtung (inkl. Backend-Status)
+│   └── atmos.js          dezentes Canvas-Signal-Feld
+├── data/
+│   ├── i18n.json         Texte (DE/EN)
+│   └── copyright-card.json
+├── config/
+│   └── backend.example.json   Beispiel für Shared Hosting (PHP)
+├── functions/
+│   └── api/
+│       └── [[path]].js    Cloudflare Pages Proxy nach BACKEND_URL
+└── api/
+    └── index.php         Weiterleitung an das Backend (Shared Hosting/PHP)
 ```
 
-- Der Web-Server kann sich nicht selbst beenden; „Beenden“ zeigt das klar.
-  Im Desktop gibt es den IPC-Weg „Beenden“.
-- Auth ist optional: `Cookie: …`, `Authorization: Bearer …` oder `X-API-Key: …`.
-  Sie wird nicht geloggt und nur an die gewählte Quelle weitergegeben.
-- Eingebaute Quellen: `suno` (direkt), `sunodownload.io`, `murekadownloader.com`,
-  `auto`, `custom`/eigene Quellen und (optional) ein lokales Backend.
-- Der Auth-Rundweg wurde mit einem lokalen Testserver geprüft: Header wurden
-  angekommen, die eigene Quelle lieferte eine Audiodatei, zwei Queue-Jobs liefen
-  mit jeweils eigenem Auth durch.
+## Hochladen auf die Domain
 
-## Domain
+1. Den kompletten Ordnerinhalt per FTP/SFTP in das Webroot legen
+   (z. B. `/httpdocs/` oder `/public_html/`).
+2. **Backend erreichbar machen.** Die Seite ist reines Frontend und spricht
+   `/api/...` an. Zwei Wege:
+   - **A – Gleiche Domain, PHP-Hosting:** `api/index.php` ist der Router.
+     Lege `config/backend.json` (eine Ebene über `api/`) an:
+     ```json
+     { "backend": "https://dein-backend.tld" }
+     ```
+     Die `.htaccess` schreibt `/api/health` auf `api/index.php?r=health` um.
+     Voraussetzung: PHP 7.4+ und `allow_url_fopen = On`.
+   - **B – Eigenes Backend (Node/Python):** dann zeigt die Seite direkt auf die
+     Backend-Adresse. Setzbar per `<body data-api="https://api.dein-backend.tld">`
+     oder ad hoc über die URL: `?api=https://api.dein-backend.tld`.
+3. Backend muss CORS für die Domain erlauben (`Access-Control-Allow-Origin`).
 
-Die Domain `666-suno-downloader.666soundsdesign-broadcaster.com` ist die vorgesehene
-Öffentlichkeits-Domain. Es ist eine **Deployment-Notiz**, kein Deploy durch mich:
-Frontend statisch bereitstellen, Backend auf einer erreichbaren Host platziern,
-CORS für die Domain erlauben und im UI die Backend-URL (ohne `/api`-Suffix, je nach
-Setup) eintragen. Bei Cloudflare Pages/Function-Proxy ist `BACKEND_URL` ohne
-`/api` zu setzen; die Funktion proxied `/api/*`. Ein Push/Deploy wurde nicht
-ausgeführt (Remote-Schreibvorgang).
-
-## Prüfung / Evidenz
-
-Durchgeführt in diesem Projekt:
-
-- `python -m py_compile server/*.py` – OK.
-- `node --check` für alle `js/*.js` und `desktop/electron/*.js` – OK.
-- JSON-Parse für `data/i18n.json`, `data/copyright-card.json`,
-  `desktop/package.json` – OK.
-- Auth-Forwarding mit lokalem Echo-Server: `sdl_download`, `mureka_download`,
-  `custom_download` und `save_track` mit eigener Quelle – PASS (Header im Request
-  sichtbar; eigene Quelle lieferte eine Datei).
-- Queue-Test mit zwei Jobs und gemocktem Fetch/Save: 2 done, 0 error, 2 Dateien,
-  Auth pro Job korrekt – PASS.
-- Browser-Test der Web-UI: Optionen (Sprache, Quelle, Auth), Backend-Test,
-  „Übernehmen“, eigene Quelle hinzufügen/wählen/speichern/Auth-Rundweg,
-  Report mit 120 Einträgen (Auto-Scroll 585/871), OK/✕-Schließen, Hilfe,
-  Copyright-Karte, Tooltips („OK“, Resolve) – PASS.
-- Design-Vergleich: 8 Dateien byte-identisch zur Web-Vorlage, Rest additive
-  Änderungen – bestätigt.
-
-Nicht in dieser letzten Runde ausgeführt (bewusst/offen):
-
-- Vollständiges Electron-Fenster neu gestartet (Syntax und IPC-Struktur geprüft;
-  der Desktop war zuvor bereits gestartet/verifiziert; die Änderungen betreffen
-  Web-UI/Backend, nicht `desktop/electron/main.js`).
-- Echter Live-Download von Suno mit echtem Konto/Link (keine Credentials; externe
-  Quellen/AGB können variieren).
-- Deploy auf die Domain (Remote-Schreibvorgang).
-
-## Ordnerstruktur (aktuell)
+## Seite im Browser prüfen
 
 ```
-666_suno_downloader/
-├── index.html                  Seitengerüst, Overlays, Tooltips
-├── css/                       base/layout/components/background (Design + Overlay)
-├── js/                        i18n, api, track, queue, overlays, progress,
-│                              app, atmos, tooltip
-├── assets/                    Banner, Logos, Artwork
-├── data/                      i18n.json, copyright-card.json
-├── server/                    server.py (HTTP/API/Queue), suno_core.py,
-│                              queue_manager.py, config.py
-├── desktop/                   electron/main.js, preload.js, package.json,
-│                              start.bat, README.md
-├── api/index.php              PHP-Router (Shared Hosting)
-├── functions/api/[[path]].js  Cloudflare-Pages-Proxy
-├── config/backend.example.json
-├── CNAME                      Domain für Pages/Deploy (falls verwendet)
-├── manifest.json              Projekt-/Prüfmanifest (Zahlen aus dem Projekt)
-├── README.md                  diese Datei
-└── .gitignore
+python -m http.server 8899      (in diesem Ordner)
+http://127.0.0.1:8899/
 ```
 
-`server/config.json`, `server/__pycache__/`, `downloads/` und
-`desktop/node_modules/` sind Laufzeit-/Cache-Reste und nicht Teil des Repos
-(`.gitignore`). Die `.bak-v120`-Dateien sind alte Web-Vorlagen-Backups und bleiben
-als Sicherung erhalten.
+Ohne Backend sind die Status-Badges „offline"; Auflösen/Downloads brauchen das
+Backend. Für eine reine Frontend-Anzeige genügt der statische Server.
 
-## GitHub
+## Zuständigkeiten
 
-Repo: `https://github.com/xfraggelpower666x/666_suno_downloader`
-Branch: `666SOUNDsDESIGn` (public).
-
-Das Projektverzeichnis ist jetzt ein lokales Git-Repo mit Commit auf diesem
-Branch und Remote `origin`. Der Push wurde **nicht** ausgeführt: Das ist ein
-Remote-Schreibvorgang, und der aktive `gh`-Account war noch nicht der Repo-Owner.
-Vor dem Push wird der Account gewechselt/geprüft; der Push ist eine klar
-bezeichnete nächste Schritt-Frage. Es sind keine Tokens/Secrets im Repo;
-`server/config.json` bleibt gitignored.
+| Datei | Aufgabe |
+|---|---|
+| `index.html` | Struktur und semantische Abschnitte |
+| `css/base.css` | Farbvariablen, Abstände, Typografie |
+| `css/layout.css` | Seitengerüst, Hero, Nav, Raster, Footer |
+| `css/components.css` | alle Bedienelemente und Queue |
+| `css/background.css` | Hintergrund-Artwork, Scanlines, Canvas |
+| `js/i18n.js` | Texte, Sprache wechseln, localStorage |
+| `js/api.js` | Fetch-Kapsel, Basis-URL |
+| `js/progress.js` | Balken, Phasen, Ton |
+| `js/track.js` | Vorschau und Einzel-Download |
+| `js/queue.js` | Warteschlange und Meldungen |
+| `js/overlays.js` | Optionen, Hilfe, Copyright-Karte |
+| `js/app.js` | Initialisierung und Backend-Status |
+| `js/atmos.js` | Canvas-Hintergrund (reduzierte Bewegung respektiert) |
 
 ## Version
 
-2.2.0 – Vereinheitlichung Web/Desktop, Auth-Rundweg, Tooltips, Overlay-Scroll,
-Backend-Steuerung. Web-Basis 2.1.0, Desktop/Backend 1.5.4. Artwork/Design bleibt
-unverändert.
+2.0.0 – Cyber Design-Overhaul der Web-Edition (von 1.1.0). Artwork-Hintergrund,
+Banner-Fenster und Funktionalität der Desktop-App v1.5.1 bleiben erhalten.
+
+### Hintergrund und Banner
+
+- `assets/artwork-1920.jpg` / `-2560.jpg` – das 666SOUNDsDESIGn-Artwork als fixierte Bühne
+  (`body::before`), darüber Neon-Schleier, Scanlines und Canvas-Signal-Feld.
+- `assets/banner-artwork-1920x420.jpg` – Ausschnitt aus dem Artwork als Kopf-Banner.
+- Karten, Leisten und Kopf liegen als leichtes Glas (backdrop-filter) darüber.
+- Mobil (≤ 820 px): HUD wird ausgeblendet, Navigationslinks stapeln sich in eine
+  2×2-Grid-Ansicht, die Aktionsleiste wird nicht mehr fixiert, damit sie die
+  Eingabe- und Download-Buttons nicht verdeckt.
+
+## PC-Paket
+
+Das eigenständige PC-Paket (Web-UI + Python-Backend + Electron) liegt in
+`pc/`. Start: `pc\desktop\start.bat` bzw. `cd pc\desktop` -> `npm install` ->
+`npm start`. Die Web-Root bleibt die Online-Web-Version; `pc\README.md` beschreibt
+das Paket.
 
 © 2026 FRAGGELPOWER666 · 666SOUNDsDESIGn

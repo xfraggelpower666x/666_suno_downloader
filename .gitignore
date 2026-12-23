@@ -6,13 +6,3 @@ config/backend.json
 Thumbs.db
 .idea/
 .vscode/settings.json
-
-# Laufzeit-/Cache-Reste
-server/config.json
-server/__pycache__/
-__pycache__/
-*.pyc
-downloads/
-desktop/node_modules/
-node_modules/
-*.log
