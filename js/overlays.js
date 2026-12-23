@@ -287,9 +287,16 @@
     }
 
     rebuildSourcesFromPending();
-    closeSrcForm();
-    syncOptions();
-    global.SunoQueue.toast(T("toast.added", { n: 1 }), "ok");
+    global.SunoApi.saveConfig(pending).then(function (j) {
+      cfg = j.config;
+      sourcesMeta = j.sources || sourcesMeta;
+      pending = Object.assign({}, cfg);
+      syncOptions();
+      closeSrcForm();
+      global.SunoQueue.toast(T("toast.added", { n: 1 }), "ok");
+    }).catch(function (e) {
+      global.SunoQueue.toast(T("toast.error", { msg: e.message }), "err");
+    });
   }
 
   function hashStr(t) {
