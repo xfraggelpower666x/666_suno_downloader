@@ -150,7 +150,7 @@ Backend. Für eine reine Frontend-Anzeige genügt der statische Server.
 ## Version
 
 2.0.0 – Cyber Design-Overhaul der Web-Edition (von 1.1.0). Artwork-Hintergrund,
-Banner-Fenster und Funktionalität der Desktop-App v1.5.1 bleiben erhalten.
+Banner-Fenster und Funktionalität der Desktop-App 1.5.6 bleiben erhalten.
 
 ### Hintergrund und Banner
 
@@ -169,11 +169,12 @@ Das eigenständige PC-Paket (Web-UI + Python-Backend + Electron) liegt in
 `npm start`. Die Web-Root bleibt die Online-Web-Version; `pc\README.md` beschreibt
 das Paket.
 
-© 2026 FRAGGELPOWER666 · 666SOUNDsDESIGn## Stand / Sync (2026-12-28)
+© 2026 FRAGGELPOWER666 · 666SOUNDsDESIGn
+## Stand / Sync (2026-12-28)
 
-- Web-UI: 2.2.0; Root- und pc-Web-Root sind byte-identisch (index.html 28414 Bytes).
+- Web-UI: 2.0.0; Root- und pc-Web-Root sind byte-identisch (index.html 28414 Bytes).
 - Desktop: 1.5.6 in desktop/ und pc/desktop/; Backend build/backend/SunoBackend.exe (7978836 Bytes).
-- Backend: 2.2.0 in server/ und pc/server/ (identische Quelldateien).
+- Backend: 1.5.4 in server/ und pc/server/ (identische Quelldateien).
 - pc/ ist das selbstständige Paket; desktop/ ist der Root-Build-Target. Beide nutzen dieselben Web-/Backend-Versionen.
-- Der alte Root-Desktop 1.5.4 und der alte Root-Server 1.5.4 wurden durch 1.5.6/2.2.0 ersetzt.
+- Der alte Root-Desktop 1.5.4 und der alte Root-Server 1.5.4 wurden durch 1.5.6/1.5.4 ersetzt.
 - Build aus desktop/: npm install und npm run build; Ausgabe in desktop/dist/. Der Root-build/backend wird als Backend-Payload verwendet.
