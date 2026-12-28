@@ -135,8 +135,8 @@
                                             "name":  "Build"
                                         },
                                         {
-                                            "evidence":  "Sync-Commit vorbereitet; Push folgt",
-                                            "result":  "PREPARED",
+                                            "evidence":  "commit f5c6e54 auf origin/666SOUNDsDESIGn; worktree clean",
+                                            "result":  "PASS",
                                             "name":  "Git-Zustand"
                                         }
                                     ]
@@ -144,13 +144,13 @@
     "git":  {
                 "remote":  "https://github.com/xfraggelpower666x/666_suno_downloader.git",
                 "branch":  "666SOUNDsDESIGn",
-                "push":  "prepared; push follows",
+                "push":  "executed 2026-12-28 (f5c6e54)",
                 "note":  "Lokales Repo wird initialisiert/committet; der aktive gh-Account war nicht der Repo-Owner."
             },
     "domain":  {
                    "host":  "666-suno-downloader.666soundsdesign-broadcaster.com",
                    "cname":  "CNAME",
-                   "deploy":  "not executed; repo push follows"
+                   "deploy":  "repo push executed; live deploy not independently verified"
                },
     "runtime_ignored":  [
                             "desktop/node_modules/",
@@ -164,7 +164,7 @@
                             "pc/downloads/",
                             "*.log"
                         ],
-    "notes":  "Der aktuelle Stand: root und pc Web 2.2.0 byte-identisch; root Desktop/pc Desktop 1.5.6; root Server/pc Server 2.2.0. Die .bak-v120-Backups wurden durch den aktuellen Stand ersetzt; historisch im Git. Der Root-Desktop 1.5.4 und Root-Server 1.5.4 sind ersetzt. Build-Payload build/backend/SunoBackend.exe. Der pc/ Ordner ist das selbstständige Paket; desktop/ ist der Root-Build-Target.",
+    "notes":  "Der aktuelle Stand: root und pc Web 2.2.0 byte-identisch; root Desktop/pc Desktop 1.5.6; root Server/pc Server 2.2.0. Die .bak-v120-Backups wurden durch den aktuellen Stand ersetzt; historisch im Git. Der Root-Desktop 1.5.4 und Root-Server 1.5.4 sind ersetzt. Build-Payload build/backend/SunoBackend.exe. Der pc/ Ordner ist das selbstständige Paket; desktop/ ist der Root-Build-Target. Commit f5c6e54 auf origin/666SOUNDsDESIGn.",
     "desktop_package":  {
                             "build":  "npm run build",
                             "version":  "1.5.6",
