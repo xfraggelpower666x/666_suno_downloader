@@ -16,7 +16,7 @@
                          "backend":  {
                                          "path":  "server/server.py",
                                          "run":  "python server/server.py --port 8777",
-                                         "version":  "2.0.0"
+                                         "version":  "1.5.4"
                                      },
                          "desktop":  {
                                          "path":  "desktop/electron/main.js",
@@ -125,7 +125,7 @@
                                             "name":  "Desktop-Versionen"
                                         },
                                         {
-                                            "evidence":  "build/backend/SunoBackend.exe 7978836 Bytes; root server/pc server Quelldateien identisch; 2.0.0",
+                                            "evidence":  "build/backend/SunoBackend.exe 7978836 Bytes; root server/pc server Quelldateien identisch; 1.5.4",
                                             "result":  "PASS",
                                             "name":  "Backend"
                                         },
@@ -164,7 +164,7 @@
                             "pc/downloads/",
                             "*.log"
                         ],
-    "notes":  "Der aktuelle Stand: root und pc Web 2.0.0 byte-identisch; root Desktop/pc Desktop 1.5.6; root Server/pc Server 2.0.0. Die .bak-v120-Backups wurden durch den aktuellen Stand ersetzt; historisch im Git. Der Root-Desktop 1.5.4 und Root-Server 1.5.4 sind ersetzt. Build-Payload build/backend/SunoBackend.exe. Der pc/ Ordner ist das selbstständige Paket; desktop/ ist der Root-Build-Target. Commit 68688c2 auf origin/666SOUNDsDESIGn.",
+    "notes":  "Der aktuelle Stand: root und pc Web 2.0.0 byte-identisch; root Desktop/pc Desktop 1.5.6; root Server/pc Server 1.5.4. Die .bak-v120-Backups wurden durch den aktuellen Stand ersetzt; historisch im Git. Der Root-Desktop 1.5.4 und Root-Server 1.5.4 sind ersetzt. Build-Payload build/backend/SunoBackend.exe. Der pc/ Ordner ist das selbstständige Paket; desktop/ ist der Root-Build-Target. Commit 68688c2 auf origin/666SOUNDsDESIGn.",
     "desktop_package":  {
                             "build":  "npm run build",
                             "version":  "1.5.6",
