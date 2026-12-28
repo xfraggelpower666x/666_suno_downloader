@@ -1,7 +1,7 @@
 {
     "schema":  "666-project-manifest/1.0",
     "name":  "666_suno_downloader",
-    "version":  "2.2.0",
+    "version":  "2.0.0",
     "creator":  "FRAGGELPOWER666 Â· 666SOUNDsDESIGn",
     "workspace":  "F:\\HERMES AGENT - PROJECTS\\666_suno_downloader",
     "description":  "Unified Suno Downloader: Web-UI, Python-Backend und Desktop-Fenster. Design der Web-Vorlage bleibt erhalten; neu sind Tooltips, Overlay-Dialoge, Backend-Steuerung, Auth-Rundweg und eigene Quellen.",
@@ -11,19 +11,19 @@
                                      "serve":  "python server/server.py --port 8777",
                                      "url":  "http://127.0.0.1:8777/",
                                      "launcher":  "start-web.bat",
-                                     "version":  "2.2.0"
+                                     "version":  "2.0.0"
                                  },
                          "backend":  {
                                          "path":  "server/server.py",
                                          "run":  "python server/server.py --port 8777",
-                                         "version":  "2.2.0"
+                                         "version":  "2.0.0"
                                      },
                          "desktop":  {
                                          "path":  "desktop/electron/main.js",
                                          "run":  "cd desktop \u0026\u0026 npm install \u0026\u0026 npm start",
                                          "launcher":  "desktop/start.bat",
                                          "version":  "1.5.6",
-                                         "web_version":  "2.2.0"
+                                         "web_version":  "2.0.0"
                                      }
                      },
     "design":  {
@@ -125,7 +125,7 @@
                                             "name":  "Desktop-Versionen"
                                         },
                                         {
-                                            "evidence":  "build/backend/SunoBackend.exe 7978836 Bytes; root server/pc server Quelldateien identisch; 2.2.0",
+                                            "evidence":  "build/backend/SunoBackend.exe 7978836 Bytes; root server/pc server Quelldateien identisch; 2.0.0",
                                             "result":  "PASS",
                                             "name":  "Backend"
                                         },
@@ -164,19 +164,19 @@
                             "pc/downloads/",
                             "*.log"
                         ],
-    "notes":  "Der aktuelle Stand: root und pc Web 2.2.0 byte-identisch; root Desktop/pc Desktop 1.5.6; root Server/pc Server 2.2.0. Die .bak-v120-Backups wurden durch den aktuellen Stand ersetzt; historisch im Git. Der Root-Desktop 1.5.4 und Root-Server 1.5.4 sind ersetzt. Build-Payload build/backend/SunoBackend.exe. Der pc/ Ordner ist das selbstständige Paket; desktop/ ist der Root-Build-Target. Commit 68688c2 auf origin/666SOUNDsDESIGn.",
+    "notes":  "Der aktuelle Stand: root und pc Web 2.0.0 byte-identisch; root Desktop/pc Desktop 1.5.6; root Server/pc Server 2.0.0. Die .bak-v120-Backups wurden durch den aktuellen Stand ersetzt; historisch im Git. Der Root-Desktop 1.5.4 und Root-Server 1.5.4 sind ersetzt. Build-Payload build/backend/SunoBackend.exe. Der pc/ Ordner ist das selbstständige Paket; desktop/ ist der Root-Build-Target. Commit 68688c2 auf origin/666SOUNDsDESIGn.",
     "desktop_package":  {
                             "build":  "npm run build",
                             "version":  "1.5.6",
                             "backend":  "build/backend/SunoBackend.exe",
                             "installer":  "dist/Suno Downloader Setup .exe",
                             "path":  "desktop",
-                            "web_version":  "2.2.0",
+                            "web_version":  "2.0.0",
                             "note":  "Root-Build-Target; Build-Config ../build"
                         },
     "pc_package":  {
                        "path":  "pc",
-                       "web_version":  "2.2.0",
+                       "web_version":  "2.0.0",
                        "version":  "1.5.6",
                        "note":  "Selbstständiges Paket; Desktop-Konfiguration nested; Web-Root wird von pc/ gespiegelt"
                    }
