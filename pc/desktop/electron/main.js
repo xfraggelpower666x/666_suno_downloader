@@ -16,10 +16,16 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
-const ROOT = path.resolve(__dirname, "..", ".."); // 666_suno_downloader
-const SERVER = path.join(ROOT, "server", "server.py");
+const isPackaged = app.isPackaged;
+const RESOURCES = process.resourcesPath || path.resolve(__dirname, "..", "..");
+const ROOT = isPackaged ? path.join(RESOURCES, "ui") : path.resolve(__dirname, "..", "..");
+const SERVER = isPackaged
+  ? path.join(RESOURCES, "backend", "SunoBackend.exe")
+  : path.join(ROOT, "server", "server.py");
 const ICON = path.join(ROOT, "assets", "icon-512.png");
-const DOWNLOADS = path.join(ROOT, "downloads");
+const DOWNLOADS = isPackaged
+  ? path.join(app.getPath("downloads"), "Suno Downloader")
+  : path.join(ROOT, "downloads");
 
 const STATIC_DIRS = new Set(["css", "js", "data", "assets", "config"]);
 const MIME = {
@@ -105,18 +111,36 @@ async function waitForBackend(port, timeoutMs = 40000) {
 /* ---------------- Backend ---------------- */
 function startBackend() {
   if (backendProc && backendProc.exitCode === null) return Promise.resolve(backendPort);
-  const py = findPython();
-  if (!py) return Promise.reject(new Error("Python 3 wurde nicht gefunden. Bitte setup.ps1 ausführen."));
   return findFreePort().then((port) => {
     backendPort = port;
-    backendProc = spawn(py.cmd, [...py.args, "-u", SERVER, "--port", String(port), "--managed"], {
-      cwd: ROOT,
-      windowsHide: true,
-      env: { ...process.env, PYTHONUNBUFFERED: "1" },
-    });
-    backendProc.stdout.on("data", (d) => process.stdout.write("[backend] " + d));
-    backendProc.stderr.on("data", (d) => process.stderr.write("[backend] " + d));
-    backendProc.on("exit", (code) => {
+    const baseEnv = { ...process.env, PYTHONUNBUFFERED: "1" };
+    let child;
+    if (isPackaged) {
+      if (!fs.existsSync(SERVER)) {
+        return Promise.reject(new Error("Gebündeltes Backend nicht gefunden: " + SERVER));
+      }
+      child = spawn(SERVER, ["--port", String(port), "--managed"], {
+        cwd: path.join(RESOURCES, "backend"),
+        windowsHide: true,
+        env: {
+          ...baseEnv,
+          SUNO_CONFIG: path.join(app.getPath("userData"), "suno-downloader-config.json"),
+          SUNO_OUT_DIR: DOWNLOADS,
+        },
+      });
+    } else {
+      const py = findPython();
+      if (!py) return Promise.reject(new Error("Python 3 wurde nicht gefunden. Bitte setup.ps1 ausführen."));
+      child = spawn(py.cmd, [...py.args, "-u", SERVER, "--port", String(port), "--managed"], {
+        cwd: ROOT,
+        windowsHide: true,
+        env: baseEnv,
+      });
+    }
+    backendProc = child;
+    child.stdout.on("data", (d) => process.stdout.write("[backend] " + d));
+    child.stderr.on("data", (d) => process.stderr.write("[backend] " + d));
+    child.on("exit", (code) => {
       backendProc = null;
       if (mainWindow) mainWindow.webContents.send("desktop:backend-exit", code);
     });
@@ -274,10 +298,12 @@ ipcMain.handle("desktop:pickFolder", async () => {
   return r.canceled ? null : r.filePaths[0];
 });
 
-ipcMain.handle("desktop:openDownloads", async () => {
-  fs.mkdirSync(DOWNLOADS, { recursive: true });
-  await shell.openPath(DOWNLOADS);
-  return { ok: true, path: DOWNLOADS };
+ipcMain.handle("desktop:openDownloads", async (_event, target) => {
+  const dir = (typeof target === "string" && target.trim()) ? target : DOWNLOADS;
+  fs.mkdirSync(dir, { recursive: true });
+  const err = await shell.openPath(dir);
+  if (err) return { ok: false, path: dir, error: err };
+  return { ok: true, path: dir };
 });
 
 ipcMain.handle("desktop:quit", async () => {

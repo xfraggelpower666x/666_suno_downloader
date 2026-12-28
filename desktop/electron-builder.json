@@ -1,0 +1,57 @@
+﻿{
+  "appId": "com.666sundsdesign.sunodownloader",
+  "productName": "Suno Downloader",
+  "copyright": "Copyright Â© 2026 666SOUNDsDESIGn",
+  "icon": "../assets/icon-512.png",
+  "files": [
+    "electron/**/*",
+    "package.json"
+  ],
+  "extraResources": [
+    {
+      "from": "../build/backend/SunoBackend.exe",
+      "to": "backend/SunoBackend.exe"
+    },
+    {
+      "from": "../index.html",
+      "to": "ui/index.html"
+    },
+    {
+      "from": "../css",
+      "to": "ui/css"
+    },
+    {
+      "from": "../js",
+      "to": "ui/js"
+    },
+    {
+      "from": "../data",
+      "to": "ui/data"
+    },
+    {
+      "from": "../assets",
+      "to": "ui/assets"
+    },
+    {
+      "from": "../README.md",
+      "to": "ui/README.md"
+    }
+  ],
+  "win": {
+    "target": [
+      "nsis"
+    ]
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Suno Downloader",
+    "uninstallDisplayName": "Suno Downloader",
+    "deleteAppDataOnUninstall": false,
+    "allowToChangeInstallationDirectory": true
+  },
+  "artifactName": "Suno Downloader Setup ${version}.exe"
+}
+

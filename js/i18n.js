@@ -10,7 +10,7 @@
 
   var I18N = { en: {}, de: {} };
   var LANG = "en";
-  var STORAGE_KEY = "suno.lang";
+  var STORAGE_KEY = "suno.lang.v2";
 
   function normalizeLang(l) {
     l = String(l || "").toLowerCase();

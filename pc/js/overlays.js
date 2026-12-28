@@ -16,6 +16,10 @@
   var cardData = null;
   var formMode = null;   // "new" | "edit"
   var lastFocus = null;
+  var authTouched = false;
+  var srcAuthTouched = false;
+  var srcAuthPreserved = false;
+  var srcAuthOriginal = "";
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return global.SunoTrack.esc(s); }
@@ -87,36 +91,25 @@
   }
 
   function updateSourceDesc() {
-    if (!pending) return;
-    var s = findSource(pending.source);
-    var desc = $("sourceDesc");
-    if (desc) desc.textContent = s ? (s.desc || s.url || "") : "";
+      if (!pending) return;
 
-    var custom = $("customRow");
-    if (custom) custom.classList.toggle("show", pending.source === "custom");
+      var custom = $("customRow");
+      if (custom) custom.classList.toggle("show", pending.source === "custom");
+    }
 
-    var auth = $("ovSourceAuth");
-    if (auth) auth.value = (s && s.auth) || pending.source_auth || "";
-  }
+    function selectSource(id) {
+      pending.source = id;
+      var s = findSource(id);
+      authTouched = false;
+      pending.source_auth = (s && s.own && s.auth) ? s.auth : "";
+      updateSourceDesc();
+      syncOptions();
+    }
 
-  function buildSourceList() {
-    var sel = $("sourceSelect");
-    if (sel) {
-      sel.innerHTML = "";
-      sourcesMeta.forEach(function (s) {
-        var o = document.createElement("option");
-        o.value = s.id;
-        o.textContent = (s.label || s.id) + (s.own ? " ★" : "");
-        sel.appendChild(o);
-      });
-      if (pending) sel.value = pending.source;
-      else if (sel.options.length) sel.selectedIndex = 0;
-    } else {
-      // Fallback für ältere Layouts mit Kartenliste.
-            // Alle dynamischen Werte werden vorher escaped; das Markup ist statisch.
-            var list = $("sourceList");
+    function buildSourceList() {
+      var list = $("sourceList");
       if (!list) return;
-      list.innerHTML = "";
+      list.innerHTML = ""; // Werte werden vorher mit esc() escaped; Markup ist statisch.
       sourcesMeta.forEach(function (s) {
         var el = document.createElement("label");
         el.className = "src-opt" + (s.own ? " own" : "");
@@ -124,21 +117,25 @@
         el.innerHTML = '<input type="radio" name="src" value="' + esc(s.id) + '">' +
           '<span><span class="src-label">' + esc(s.label || s.id) + '</span>' +
           '<span class="src-desc">' + esc(s.desc || s.url || "") + '</span></span>';
-        el.addEventListener("click", function () {
-          pending.source = s.id;
-          updateSourceDesc();
-          syncOptions();
-        });
+        el.addEventListener("click", function () { selectSource(s.id); });
         list.appendChild(el);
       });
+      updateSourceDesc();
     }
-    updateSourceDesc();
-  }
+
+    function syncSourceCards() {
+      document.querySelectorAll(".src-opt").forEach(function (el) {
+        var on = el.dataset.id === pending.source;
+        el.classList.toggle("active", on);
+        var inp = el.querySelector("input");
+        if (inp) inp.checked = on;
+      });
+    }
 
   function rebuildSourcesFromPending() {
     var base = sourcesMeta.filter(function (s) { return !s.own && s.id !== "localbackend"; });
     var own = (pending.sources || []).map(function (x) {
-      return { id: x.id, label: x.label, desc: x.url, url: x.url, kind: x.kind, own: true, auth: x.auth || "" };
+      return { id: x.id, label: x.label, desc: x.url, url: x.url, kind: x.kind, own: true, auth: x.auth || "", auth_set: !!x.auth_set };
     });
     var lb = (pending.local_backend || "").trim();
     var extra = lb ? [{
@@ -158,8 +155,106 @@
     return pending.sources;
   }
 
+  /* ---------- Ordner-Browser ---------- */
+  var dirState = { path: "", parent: "" };
+
+  function dirEsc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  function dirItem(label, sub, path, up) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "dir-item" + (up ? " is-up" : "");
+    b.innerHTML = '<span class="dir-icon">' + (up ? "↑" : "▸") + '</span>' +
+      '<span class="dir-name">' + dirEsc(label) + '</span>' +
+      '<span class="dir-sub">' + dirEsc(sub || "") + '</span>';
+    b.addEventListener("click", function () { dirLoad(path); });
+    return b;
+  }
+
+  async function dirLoad(path) {
+    var p = (path || "").trim();
+    var status = $("#dirStatus");
+    try {
+      // Desktop lädt die UI von file://; ein relativer /api/...-Pfad wäre dann
+      // file:///api/... und würde schlagen. Immer die konfigurierte API-Basis nutzen.
+      var apiBase = (global.SunoApi && global.SunoApi.base ? global.SunoApi.base() : "")
+        .replace(/\/+$/, "");
+      var r = await fetch(apiBase + "/api/fs/list?path=" + encodeURIComponent(p), { cache: "no-store" });
+      var d = await r.json();
+      if (!d.ok) {
+        $("#dirList").innerHTML = "";
+        $("#dirCurrent").textContent = p || "";
+        if (status) status.textContent = d.error || "Ordner nicht gefunden.";
+        return;
+      }
+      dirState.path = d.path || "";
+      dirState.parent = d.parent || "";
+      $("#dirPath").value = d.path || "";
+      $("#dirCurrent").textContent = d.path || "";
+      if (status) status.textContent = "";
+      var list = $("#dirList");
+      list.innerHTML = "";
+      if (d.parent) list.appendChild(dirItem("Zurück", d.parent, d.parent, true));
+      (d.dirs || []).forEach(function (x) {
+        list.appendChild(dirItem(x.name || x.path, x.path, x.path, false));
+      });
+      if (!(d.dirs || []).length && !d.parent) {
+        var empty = document.createElement("div");
+        empty.className = "dir-browser-status";
+        empty.textContent = "Keine Unterordner.";
+        list.appendChild(empty);
+      }
+    } catch (e) {
+      if (status) status.textContent = "Ordner konnte nicht gelesen werden: " + (e && e.message ? e.message : e);
+    }
+  }
+
+  function openDirBrowser() {
+    if (!pending) return;
+    var m = $("#dirBrowser");
+    if (!m) return;
+    m.classList.add("show");
+    m.setAttribute("aria-hidden", "false");
+    if ($("#dirStatus")) $("#dirStatus").textContent = "";
+    dirLoad((pending.out_dir || (cfg && cfg.out_dir) || "").trim());
+  }
+
+  function closeDirBrowser() {
+    var m = $("#dirBrowser");
+    if (!m) return;
+    m.classList.remove("show");
+    m.setAttribute("aria-hidden", "true");
+  }
+
+  function chooseDir() {
+    if (!dirState.path) return;
+    pending.out_dir = dirState.path;
+    if ($("#ovOutDir")) $("#ovOutDir").value = dirState.path;
+    closeDirBrowser();
+    saveOptions();
+  }
+
+  function wireDirBrowser() {
+    if ($("dirBrowserClose")) $("dirBrowserClose").onclick = closeDirBrowser;
+    if ($("dirCancel")) $("dirCancel").onclick = closeDirBrowser;
+    if ($("dirChoose")) $("dirChoose").onclick = chooseDir;
+    if ($("dirUp")) $("dirUp").onclick = function () { if (dirState.parent) dirLoad(dirState.parent); };
+    if ($("dirGo")) $("dirGo").onclick = function () { dirLoad($("dirPath").value); };
+    if ($("dirPath")) $("dirPath").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); dirLoad(this.value); }
+    });
+    if ($("dirBrowser")) $("dirBrowser").addEventListener("click", function (e) {
+      if (e.target === this) closeDirBrowser();
+    });
+  }
+
   /* ---------- Optionen: öffnen / schließen ---------- */
   function openOptions() {
+    authTouched = false;
     pending = Object.assign({}, cfg || {});
     if (!sourcesMeta.length && cfg && cfg.source) {
       // Notnagel, falls die Quellenliste noch nicht geladen wurde
@@ -190,9 +285,8 @@
       b.classList.toggle("active", (b.dataset.lang || "en") === (pending.language || "en"));
     });
 
-    var sel = $("sourceSelect");
-    if (sel) sel.value = pending.source;
-    updateSourceDesc();
+    syncSourceCards();
+        updateSourceDesc();
 
     $("customSource").value = pending.custom_source || "";
     if ($("ovAutoCover")) $("ovAutoCover").checked = pending.auto_cover !== false;
@@ -202,7 +296,20 @@
     if ($("ovCover")) $("ovCover").checked = !!pending.cover_tags;
     if ($("ovPause")) $("ovPause").value = pending.pause_seconds != null ? pending.pause_seconds : 4;
     if ($("ovOutDir")) $("ovOutDir").value = pending.out_dir || "";
-    if ($("ovSourceAuth")) $("ovSourceAuth").value = (findSource(pending.source) || {}).auth || pending.source_auth || "";
+    var selSource = findSource(pending.source) || {};
+    var authStored = typeof pending.source_auth_set === "boolean"
+      ? pending.source_auth_set
+      : !!pending.source_auth;
+    if (!authStored) authStored = !!(selSource.auth_set || selSource.auth);
+    var authValue = "";
+    if (authTouched) authValue = pending.source_auth || "";
+    else if (!authStored) authValue = pending.source_auth || "";
+    if ($("ovSourceAuth")) {
+      $("ovSourceAuth").value = authValue;
+      $("ovSourceAuth").placeholder = (authTouched || !authStored)
+        ? ""
+        : "gespeichert – zum Ändern neu eingeben";
+    }
     if ($("ovPath")) $("ovPath").textContent = "config: " + (cfg ? "config.json" : "");
   }
 
@@ -231,14 +338,25 @@
       $("srcUrl").value = own.url || "";
       $("srcName").value = own.label || "";
       $("srcKind").value = own.kind || "custom";
+      srcAuthPreserved = !!(own.auth_set || own.auth) && !own.auth;
+      srcAuthTouched = false;
+      srcAuthOriginal = own.auth || "";
       $("srcAuth").value = own.auth || "";
     } else {
       $("srcUrl").value = "";
       $("srcName").value = "";
       $("srcKind").value = "custom";
+      srcAuthPreserved = false;
+      srcAuthTouched = false;
+      srcAuthOriginal = "";
       $("srcAuth").value = "";
     }
 
+    if ($("srcAuth")) {
+      $("srcAuth").placeholder = srcAuthPreserved
+        ? "gespeichert – leer lassen, um sie zu behalten"
+        : "";
+    }
     showOverlay(ov);
     $("srcUrl").focus();
   }
@@ -259,6 +377,9 @@
     var kind = $("srcKind").value || "custom";
     var auth = ($("srcAuth").value || "").trim();
     var list = ownList();
+    var srcNow = ($("srcAuth").value || "").trim();
+    srcAuthTouched = srcNow !== srcAuthOriginal;
+    var preserveAuth = srcAuthPreserved && !srcAuthTouched;
 
     if (formMode === "edit") {
       var sid = pending.source;
@@ -268,7 +389,8 @@
           x.url = url;
           x.label = label;
           x.kind = kind;
-          x.auth = auth;
+          if (preserveAuth) delete x.auth;
+          else x.auth = auth;
           found = true;
         }
       });
@@ -277,16 +399,17 @@
         return;
       }
       pending.source = sid;
-      pending.source_auth = auth;
+      if (preserveAuth) delete pending.source_auth;
+      else pending.source_auth = auth;
     } else {
       var id = "own-" + Math.abs(hashStr(url)) % 100000;
       if (list.some(function (x) { return x.id === id; })) id = id + "-" + list.length;
       list.push({ id: id, label: label, url: url, kind: kind, auth: auth });
       pending.source = id;
-      pending.source_auth = auth;
+      if (auth) pending.source_auth = auth;
+      else delete pending.source_auth;
     }
 
-    rebuildSourcesFromPending();
     global.SunoApi.saveConfig(pending).then(function (j) {
       cfg = j.config;
       sourcesMeta = j.sources || sourcesMeta;
@@ -314,20 +437,41 @@
     }
     if (!global.confirm(T("ov.source_del_confirm", { label: own.label || sid }))) return;
     pending.sources = ownList().filter(function (x) { return x.id !== sid; });
-    if (pending.source === sid) pending.source = "auto";
+    if (pending.source === sid) pending.source = "mureka";
     rebuildSourcesFromPending();
     syncOptions();
   }
 
-  function saveOptions() {
+  function saveOptions(keepOpen) {
     pending.sources = (pending.sources || []).filter(function (x) { return x && x.url; });
 
-    // Auth der ausgewählten Quelle mitspeichern (beim eigenen Quelle-Eintrag
-    // und für die globalen Felder, damit der Backend-Kern sie auch sieht).
-        var sel = (pending.sources || []).filter(function (x) { return x && x.id === pending.source; })[0];
-        if (sel) sel.auth = pending.source_auth || "";
-        var metaSel = ownList().filter(function (x) { return x.id === pending.source; })[0];
-        if (metaSel) metaSel.auth = pending.source_auth || "";
+    // Auth nur senden/ändern, wenn das Feld tatsächlich bearbeitet wurde.
+    // Sonst Schlüssel weglassen, damit der gespeicherte Wert erhalten bleibt
+    // (und nicht erneut an den Client gesendet wird).
+    var sel = (pending.sources || []).filter(function (x) { return x && x.id === pending.source; })[0];
+    var metaSel = ownList().filter(function (x) { return x.id === pending.source; })[0];
+
+    if (authTouched) {
+      var a = pending.source_auth || "";
+      (pending.sources || []).forEach(function (x) {
+        if (!x) return;
+        if (x.id === pending.source) x.auth = a;
+        else delete x.auth;
+      });
+      if (sel) sel.auth = a;
+      if (metaSel) metaSel.auth = a;
+      pending.source_auth = a;
+    } else {
+      // Nicht bearbeitet: keine Auth-Schluessel senden. Der Server behaelt
+      // die gespeicherten Werte; nur ein echtes Leeren (Feld bearbeitet)
+      // loescht sie.
+      delete pending.source_auth;
+      (pending.sources || []).forEach(function (x) {
+        if (x) delete x.auth;
+      });
+      if (sel) delete sel.auth;
+      if (metaSel) delete metaSel.auth;
+    }
 
     global.SunoApi.saveConfig(pending).then(function (j) {
       cfg = j.config;
@@ -335,7 +479,7 @@
       pending = Object.assign({}, cfg);
       global.SunoI18n.setLang(cfg.language || "en");
       if (global.SunoApp && global.SunoApp.applyConfig) global.SunoApp.applyConfig(cfg);
-      closeOptions();
+      if (!keepOpen) closeOptions();
       global.SunoQueue.toast(T("toast.settingsSaved"), "ok");
     }).catch(function (e) {
       global.SunoQueue.toast(T("toast.error", { msg: e.message }), "err");
@@ -381,6 +525,17 @@
         global.SunoApi.setBase(base);
         if ($("beApi")) $("beApi").value = base;
       }
+      if (action === "start" && j && j.ok) {
+        // Wenn eine lokale Backend-Quelle konfiguriert ist, wird sie beim
+        // Starten automatisch als Quelle ausgewaehlt und gespeichert.
+        var lb = (pending.local_backend || "").trim();
+        if (lb) {
+          pending.source = "localbackend";
+          rebuildSourcesFromPending();
+          syncOptions();
+          saveOptions(true);
+        }
+      }
       var bits = ["Backend: " + label];
       bits.push(j.ok ? "ok" : (j.error || "unbekannt"));
       if (j.port) bits.push("Port " + j.port);
@@ -393,6 +548,7 @@
   }
 
   function transferConfig() {
+  authTouched = false;
     currentApiBase();
     return global.SunoApi.getConfig().then(function (j) {
       cfg = j.config;
@@ -570,14 +726,6 @@
       syncOptions();
     });
 
-    if ($("sourceSelect")) $("sourceSelect").addEventListener("change", function () {
-      pending.source = this.value;
-      var s = findSource(pending.source);
-      pending.source_auth = (s && s.own && s.auth) ? s.auth : (s ? "" : pending.source_auth);
-      updateSourceDesc();
-      syncOptions();
-    });
-
     if ($("srcAdd")) $("srcAdd").onclick = function () { openSrcForm("new"); };
     if ($("srcEdit")) $("srcEdit").onclick = function () { openSrcForm("edit"); };
     if ($("srcDel")) $("srcDel").onclick = delSource;
@@ -593,20 +741,20 @@
     $("ovPause").addEventListener("change", function (e) {
       pending.pause_seconds = Number(e.target.value) || 0;
     });
-    $("customSource").addEventListener("input", function (e) {
-          pending.custom_source = e.target.value.trim();
-        });
-        if ($("ovSourceAuth")) $("ovSourceAuth").addEventListener("input", function (e) {
-          pending.source_auth = e.target.value;
-          var s = findSource(pending.source);
-          if (s && s.own) s.auth = pending.source_auth;
-        });
+    if ($("customSource")) $("customSource").addEventListener("input", function (e) {
+      pending.custom_source = e.target.value.trim();
+    });
+    if ($("ovSourceAuth")) $("ovSourceAuth").addEventListener("input", function (e) {
+      authTouched = true;
+      pending.source_auth = e.target.value;
+      var s = findSource(pending.source);
+      if (s && s.own) s.auth = pending.source_auth;
+    });
     $("ovOutDir").addEventListener("input", function (e) {
       pending.out_dir = e.target.value.trim();
     });
-    if ($("ovPickDir")) $("ovPickDir").onclick = function () {
-      global.SunoQueue.toast(T("toast.pickDirDesktopOnly"), "err");
-    };
+    if ($("ovPickDir")) $("ovPickDir").onclick = openDirBrowser;
+    wireDirBrowser();
 
     $("ovOk").onclick = saveOptions;
 

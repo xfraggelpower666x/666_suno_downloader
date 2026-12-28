@@ -10,7 +10,7 @@ contextBridge.exposeInMainWorld("sunoDesktop", {
   backendStart: () => ipcRenderer.invoke("desktop:backendStart"),
   backendStop: () => ipcRenderer.invoke("desktop:backendStop"),
   pickFolder: () => ipcRenderer.invoke("desktop:pickFolder"),
-  openDownloads: () => ipcRenderer.invoke("desktop:openDownloads"),
+  openDownloads: (target) => ipcRenderer.invoke("desktop:openDownloads", target),
   quit: () => ipcRenderer.invoke("desktop:quit"),
   onBackendExit: (cb) => ipcRenderer.on("desktop:backend-exit", (_event, code) => cb(code)),
 });

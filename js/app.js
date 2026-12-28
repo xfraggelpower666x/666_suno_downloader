@@ -95,7 +95,18 @@
     $("btnCancel").onclick = function () { global.SunoQueue.cancel(); };
     $("btnClear").onclick  = function () { global.SunoQueue.clear(); };
     $("btnOpenFolder").onclick = function () {
-      global.SunoQueue.toast(T("toast.folderDesktopOnly"), "err");
+      var target = (cfg && cfg.out_dir) ? cfg.out_dir : "";
+      if (global.SunoDesktop && global.SunoDesktop.openDownloads) {
+        global.SunoDesktop.openDownloads(target).then(function (r) {
+          if (!r || !r.ok) {
+            global.SunoQueue.toast((r && r.error) || "Ordner konnte nicht geöffnet werden.", "err");
+          }
+        }, function (e) {
+          global.SunoQueue.toast("Ordner konnte nicht geöffnet werden: " + (e && e.message ? e.message : e), "err");
+        });
+      } else {
+        global.SunoQueue.toast(T("toast.folderDesktopOnly"), "err");
+      }
     };
 
     $("btnStart").onclick = function () {

@@ -64,8 +64,8 @@ body::after{
   height:100%;
   object-fit:cover;
   object-position:center 24%;
-  opacity:.46;
-  filter:saturate(1.12) contrast(1.05) brightness(.95);
+    opacity:.46;
+    filter:saturate(1.12) contrast(1.05) brightness(.95);
   mix-blend-mode:normal;
   pointer-events:none;
 }

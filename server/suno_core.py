@@ -1,12 +1,9 @@
 """Suno Downloader — Kernlogik (nur Standardbibliothek).
 
 Kette:
-  1. Link normalisieren: Kurzlink /s/..., /song/<id>, /hook/<id> oder reine ID
-  2. Song-ID + Metadaten holen (Suno-Clip-API, oeffentlich, KEIN Konto/Token)
-  3. Audio holen:
-       - bevorzugt direkt von Suno (media_urls[].url)
-       - wenn Suno nur einen unlesbaren "progressive"-Strom liefert (kein Container),
-         ueber den oeffentlichen Mureka-Proxy (murekadownloader.com, kein Login, kein Konto)
+  1. Geteilten Link normalisieren (/s/..., /song/<id>, /playlist/<id>, /hook/<id>)
+  2. Metadaten holen (Suno-Clip-API, oeffentlich, KEIN Konto/Token)
+  3. Audio nur über die gewählte öffentliche Quelle/Proxy (kein Direktdownload)
   4. Optional ffmpeg: MP3 320 / WAV + Tags + Cover
 """
 
@@ -164,19 +161,30 @@ def _get_json(url: str) -> dict:
         return json.loads(r.read().decode("utf-8", "replace"))
 
 
+SHARED_LINK_PATH_RE = re.compile(r"^/(?:s|song|playlist|hook)(?:/|$)", re.I)
+
+
 def normalize_link(raw: str) -> str:
-    """Akzeptiert Kurzlink, /song/, /hook/, reine ID oder volle URL."""
+    """Akzeptiert nur geteilte Suno-Links (/s/, /song/, /playlist/, /hook/)."""
     s = (raw or "").strip().strip('"\'<>')
     if not s:
-        raise SunoError("Bitte einen Suno-Link oder eine Song-ID eingeben.")
-    if UUID_RE.fullmatch(s):
-        return f"https://suno.com/song/{s}"
+        raise SunoError("Bitte einen geteilten Suno-Link eingeben.")
     if not s.startswith("http"):
+        if re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", s, re.I):
+            raise SunoError(
+                "Reine Song-IDs werden nicht mehr unterstützt. "
+                "Nutze einen geteilten Link (/s/, /song/, /playlist/, /hook/)."
+            )
         s = "https://" + s
     u = urlparse(s)
     host = u.netloc.lower()
     if host not in SUNO_HOSTS:
         raise SunoError(f"Nur Suno-Links werden unterstützt (erkannt: {host or 'kein Host'}).")
+    if not SHARED_LINK_PATH_RE.match(u.path or ""):
+        raise SunoError(
+            "Nur geteilte Links (/s/…, /song/…, /playlist/…, /hook/…) werden unterstützt. "
+            "Reine Song-IDs und Nicht-Song-Pfade sind ausgeschlossen."
+        )
     return s
 
 
@@ -271,7 +279,7 @@ def extract_id_from_url(url: str) -> str | None:
 
 
 def resolve_song_id(link: str) -> str:
-    """Link -> Song-ID. Folgt Redirects (Kurzlink /s/... -> /song/<id>)."""
+    """Geteilten Link -> Song-ID. Folgt Redirects (Kurzlink /s/... -> /song/<id>)."""
     url = normalize_link(link)
     cid = extract_id_from_url(url)
     if cid:
@@ -318,6 +326,7 @@ def _fetch_track_impl(link: str) -> Track:
         raise SunoError("Clip-API lieferte keine verwertbaren Daten.")
     if clip.get("is_trashed"):
         raise SunoError("Dieser Song ist gelöscht (trashed).")
+    # Geteilte Links sind auch privat erlaubt: keine öffentlich-only-Prufung.
     audio_url, fmt = _pick_audio(clip)
     meta = clip.get("metadata") or {}
     dur = clip.get("duration") or meta.get("duration")
@@ -701,6 +710,21 @@ def _unique(dest: Path) -> Path:
 
 
 
+def direct_download(track: Track, dest: Path,
+                     progress: "ProgressFn | None" = None) -> int:
+    """Laedt die Clip-Audiodatei direkt von Suno (ohne Konto/Login).
+
+    Wird fuer private geteilte Links als erste Quelle versucht; die oeffentlichen
+    Proxys bleiben als Fallback.
+    """
+    url = getattr(track, "audio_url", "") or ""
+    if not url:
+        raise SunoError("Direkte Suno-URL fehlt fuer die Quelle.")
+    if "forbidden" in url.lower():
+        raise SunoError("Direkte Suno-URL ist gesperrt.")
+    return download_file(url, dest, progress=progress)
+
+
 def _source_chain(track: Track, link: str, src: Path,
                   progress: "ProgressFn | None",
                   source_pref: str = "auto",
@@ -713,15 +737,26 @@ def _source_chain(track: Track, link: str, src: Path,
               lambda: sdl_download(link, "mp3", track.title or "Suno song", src, progress=progress))
     mureka = ("mureka-proxy",
               lambda: mureka_download(track.id, track.title or "Suno song", src))
+    direct = ("suno-direct", lambda: direct_download(track, src, progress=progress))
 
     pref = (source_pref or "auto").strip().lower()
+    if not bool(getattr(track, "is_public", True)):
+        # Private geteilte Links: zuerst die direkt gelieferte Audiodatei,
+        # dann die öffentlichen Proxys. Kein Konto, kein Login.
+        if pref == "sunodownload":
+            return [direct, sunodl, mureka]
+        if pref == "mureka":
+            return [direct, mureka, sunodl]
+        return [direct, mureka, sunodl]
     if pref == "sunodownload":
         return [sunodl, mureka]
     if pref == "mureka":
         return [mureka, sunodl]
     if pref == "suno":
-        # "nur Suno direkt" -> wenn das nicht klappt, klare Fehlermeldung statt Proxy
-        return []
+        raise SunoError(
+            "Der direkte Download über Suno ist deaktiviert. "
+            "Wähle sunodownload.io, mureka oder eine öffentliche eigene Quelle."
+        )
     if pref == "custom" and custom_source:
         base = custom_source.rstrip("/")
         return [(f"custom ({base})",
@@ -749,8 +784,8 @@ def _source_chain(track: Track, link: str, src: Path,
                                                     src, progress=progress)),
                     sunodl, mureka]
 
-    # auto: sunodownload -> mureka
-    return [sunodl, mureka]
+    # auto: mureka -> sunodownload
+    return [mureka, sunodl]
 
 
 def _own_source(sid: str) -> dict | None:
@@ -981,7 +1016,7 @@ def _save_track_impl(track: Track, out_dir: Path, fmt: str = "original", with_co
                with_lyrics: bool = True) -> dict:
     """Laedt den Track und speichert ihn. fmt: original|mp3|wav|mp4.
 
-    source_pref: auto | suno | sunodownload | mureka | custom
+    source_pref: auto | sunodownload | mureka | custom
     custom_source: Basis-URL eines eigenen Proxys (nur bei source_pref="custom").
     """
     if fmt == "mp4":
@@ -991,11 +1026,16 @@ def _save_track_impl(track: Track, out_dir: Path, fmt: str = "original", with_co
         try:
             import config as _cfgmod
             _c = _cfgmod.load()
-            source_pref = str(_c.get("source") or "auto")
+            source_pref = str(_c.get("source") or _cfgmod.DEFAULTS["source"])
             if not custom_source:
                 custom_source = str(_c.get("custom_source") or "")
         except Exception:  # noqa: BLE001
             pass
+    if source_pref == "suno":
+        raise SunoError(
+            "Der direkte Download über Suno ist deaktiviert. "
+            "Wähle sunodownload.io, mureka oder eine öffentliche eigene Quelle."
+        )
     out_dir = Path(out_dir).expanduser().resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1008,34 +1048,32 @@ def _save_track_impl(track: Track, out_dir: Path, fmt: str = "original", with_co
 
     with tempfile.TemporaryDirectory(prefix="suno_") as td:
         src = Path(td) / f"source.{track.audio_format}"
-        source = "suno"
+        source = "public-proxy"
         ok = False
-        if track.audio_url:
+        last_err: Exception | None = None
+        # Kein Direktdownload von Suno: nur die gewählte öffentliche Quelle/Proxy.
+        chains = _source_chain(track, track_id_or_link, src, progress,
+                               source_pref, custom_source)
+        if not chains:
+            raise SunoError(
+                "Keine Download-Quelle verfügbar. "
+                "Der direkte Suno-Download ist deaktiviert."
+            )
+        for src_name, fn in chains:
             try:
-                download_file(track.audio_url, src)
-                ok = is_readable_audio(src)
-            except SunoError:
-                ok = False
+                fn()
+                if is_readable_audio(src):
+                    source = src_name
+                    ok = True
+                    break
+                last_err = SunoError(f"{src_name}: Audiodatei nicht lesbar")
+            except Exception as e:  # noqa: BLE001
+                last_err = e
         if not ok:
-            # Suno liefert nur einen "progressiven" Strom ohne Container (nicht lesbar).
-            # -> Quellen gemaess Einstellung (kein Login, kein Konto, kein Token).
-            last_err: Exception | None = None
-            for src_name, fn in _source_chain(track, track_id_or_link, src, progress,
-                                              source_pref, custom_source):
-                try:
-                    fn()
-                    if is_readable_audio(src):
-                        source = src_name
-                        ok = True
-                        break
-                    last_err = SunoError(f"{src_name}: Audiodatei nicht lesbar")
-                except Exception as e:  # noqa: BLE001
-                    last_err = e
-            if not ok:
-                raise SunoError(
-                    "Audiodatei konnte von keiner Quelle geladen werden: "
-                    f"{last_err}. Song eventuell privat/gelöscht."
-                )
+            raise SunoError(
+                "Audiodatei konnte von keiner Quelle geladen werden: "
+                f"{last_err}. Song eventuell privat/gelöscht."
+            )
 
         if fmt == "original":
             shutil.copy2(src, dest)

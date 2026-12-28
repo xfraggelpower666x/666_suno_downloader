@@ -206,7 +206,7 @@ class Handler(BaseHTTPRequestHandler):
                 "ok": True,
                 "version": sc.APP_VERSION,
                 "ffmpeg": bool(sc.ffmpeg_path()),
-                "sources": ["suno", "sunodownload.io", "murekadownloader.com"],
+                "sources": [s.get("id") for s in cfgmod.public_sources()],
                 "backend": _backend_status(),
                 "source_auth_set": bool(cfg.get("source_auth")),
             })
@@ -240,6 +240,32 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 self._send_json(404, {"ok": False, "error": "datei nicht gefunden"})
             return
+        if path == "/api/fs/list":
+            qs = parse_qs(urlparse(self.path).query)
+            raw = (qs.get("path") or [""])[0]
+            try:
+                base = Path(raw).expanduser() if raw else Path.home()
+                if not base.is_absolute():
+                    base = Path.cwd() / base
+                base = base.resolve()
+                if not base.exists():
+                    raise ValueError("Ordner existiert nicht")
+                if not base.is_dir():
+                    raise ValueError("Kein Ordner")
+                parent = base.parent if base.parent != base else None
+                dirs = []
+                for entry in sorted(base.iterdir(), key=lambda p: p.name.lower()):
+                    if entry.is_dir():
+                        dirs.append({"name": entry.name, "path": str(entry)})
+                self._send_json(200, {
+                    "ok": True,
+                    "path": str(base),
+                    "parent": str(parent) if parent else None,
+                    "dirs": dirs,
+                })
+            except Exception as e:  # noqa: BLE001
+                self._send_json(400, {"ok": False, "error": str(e) or "Ordner nicht lesbar"})
+            return
         if path == "/api/backend/status":
             self._send_json(200, _backend_status())
             return
@@ -265,7 +291,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/resolve":
                 link = str(body.get("link") or "")
                 cfg = cfgmod.load()
-                source = str(body.get("source") or cfg.get("source") or "auto")
+                source = str(body.get("source") or cfg.get("source") or cfgmod.DEFAULTS["source"])
                 auth = _auth_for(cfg, source)
                 track = sc.fetch_track(link, auth=auth)
                 self._send_json(200, {"ok": True, "track": _track_json(track)})
@@ -278,7 +304,7 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 cfg = cfgmod.load()
                 out_dir = Path(body.get("out_dir") or cfgmod.out_dir_path(cfg)).expanduser()
-                source = str(body.get("source") or cfg.get("source") or "auto")
+                source = str(body.get("source") or cfg.get("source") or cfgmod.DEFAULTS["source"])
                 auth = str(body.get("source_auth") or _auth_for(cfg, source))
                 with _DL_LOCK:
                     DL_PROGRESS.update({"percent": 0, "bytes": 0, "total": 0,
@@ -333,7 +359,7 @@ class Handler(BaseHTTPRequestHandler):
                     self._send_json(400, {"ok": False, "error": "Keine Links übergeben."})
                     return
                 cfg = cfgmod.load()
-                source = str(body.get("source") or cfg.get("source") or "auto")
+                source = str(body.get("source") or cfg.get("source") or cfgmod.DEFAULTS["source"])
                 auth = str(body.get("source_auth") or _auth_for(cfg, source))
                 expanded: dict[str, int] = {}
                 expanded_links = list(links)
@@ -348,6 +374,12 @@ class Handler(BaseHTTPRequestHandler):
                         expanded[ln] = len(ids)
                         expanded_links = [x for x in expanded_links if x != ln]
                         expanded_links.extend(f"https://suno.com/song/{i}" for i in ids)
+                for ln in expanded_links:
+                    try:
+                        sc.normalize_link(ln)
+                    except sc.SunoError as e:
+                        self._send_json(400, {"ok": False, "error": str(e)})
+                        return
                 added = []
                 for ln in expanded_links:
                     job = QUEUE.add(

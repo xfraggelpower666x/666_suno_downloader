@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Suno Downloader – 666SOUNDsDESIGn</title>
-  <meta name="description" content="Suno Downloader von 666SOUNDsDESIGn: öffentliche Suno-Songs als MP3, WAV, MP4 oder Original sichern. Kein Login, kein Konto, keine Tokens.">
+  <meta name="description" content="Suno Downloader von 666SOUNDsDESIGn: geteilte Suno-Songs (auch privat) als MP3, WAV, MP4 oder Original sichern. Kein Login, kein Konto, keine Tokens.">
   <meta name="author" content="FRAGGELPOWER666 · 666SOUNDsDESIGn">
   <meta name="theme-color" content="#05060a">
   <meta property="og:title" content="Suno Downloader – 666SOUNDsDESIGn">
-  <meta property="og:description" content="Public Suno songs. Resolve. Download. Queue.">
+  <meta property="og:description" content="Shared Suno songs (including private). Resolve. Download. Queue.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/icon-512.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/background.css">
+  <link rel="stylesheet" href="css/dir-browser.css">
 </head>
 <body data-api="/api">
 
@@ -28,7 +29,7 @@
   <!-- ===================== Kopf / HUD ===================== -->
   <header class="hero">
     <div class="hero-glow"></div>
-    <img class="hero-banner" id="bannerImg" src="assets/hero-neon-bg.jpg" alt="" aria-hidden="true">
+    <img class="hero-banner" id="bannerImg" src="assets/banner-artwork-1920x420.jpg" alt="" aria-hidden="true">
     <div class="hero-grid" aria-hidden="true"></div>
 
     <div class="hero-top">
@@ -66,11 +67,11 @@
 
     <div class="hero-main">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">PUBLIC AUDIO ARCHIVE // CYBERSTREAM</span></p>
+        <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">SHARED AUDIO ARCHIVE // CYBERSTREAM</span></p>
         <h1 class="glitch" data-text="SUNO DOWNLOADER">
           <span data-i18n="hero.title1">SUNO</span><span class="slash">/</span><wbr><span data-i18n="hero.title2">DOWNLOADER</span>
         </h1>
-        <p class="sub" data-i18n="hero.sub">Public Suno songs sichern – Share-Link einfügen, Vorschau prüfen, herunterladen.</p>
+        <p class="sub" data-i18n="hero.sub">Geteilte Suno-Songs sichern – Share-Link einfügen, Vorschau prüfen, herunterladen.</p>
         <div class="hero-meta">
           <span class="chip"><span class="chip-key">NO</span> LOGIN</span>
           <span class="chip"><span class="chip-key">NO</span> TOKENS</span>
@@ -86,17 +87,17 @@
         </div>
         <div class="hud-row"><span data-i18n="hud.ffmpeg">Media Engine</span><b id="ffmpegBadgeHud" class="badge checking">—</b></div>
         <div class="hud-row"><span data-i18n="hud.backend">Backend</span><b id="netBadgeHud" class="badge checking">—</b></div>
-        <div class="hud-row"><span data-i18n="hud.mode">Access Mode</span><b class="val ok">PUBLIC</b></div>
+        <div class="hud-row"><span data-i18n="hud.mode">Access Mode</span><b class="val ok">SHARED</b></div>
         <div class="hud-row"><span data-i18n="hud.build">Build</span><b class="val mono">WEB 2.0.0</b></div>
-        <div class="hud-foot" data-i18n="hud.foot">Public songs only, which you are allowed to keep.</div>
+        <div class="hud-foot" data-i18n="hud.foot">Shared songs you are allowed to keep, including private ones.</div>
       </aside>
     </div>
   </header>
 
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
-      <span>666SOUNDsDESIGn</span><i></i><span>SUNO DOWNLOADER</span><i></i><span>PUBLIC SONGS ONLY</span><i></i><span>NO LOGIN · NO TOKENS</span><i></i><span>MP3 320 / WAV / MP4 / ORIGINAL</span><i></i><span>CYBERSTREAM COCKPIT</span><i></i>
-      <span>666SOUNDsDESIGn</span><i></i><span>SUNO DOWNLOADER</span><i></i><span>PUBLIC SONGS ONLY</span><i></i><span>NO LOGIN · NO TOKENS</span><i></i><span>MP3 320 / WAV / MP4 / ORIGINAL</span><i></i><span>CYBERSTREAM COCKPIT</span><i></i>
+      <span>666SOUNDsDESIGn</span><i></i><span>SUNO DOWNLOADER</span><i></i><span>SHARED SONGS</span><i></i><span>NO LOGIN · NO TOKENS</span><i></i><span>MP3 320 / WAV / MP4 / ORIGINAL</span><i></i><span>CYBERSTREAM COCKPIT</span><i></i>
+      <span>666SOUNDsDESIGn</span><i></i><span>SUNO DOWNLOADER</span><i></i><span>SHARED SONGS</span><i></i><span>NO LOGIN · NO TOKENS</span><i></i><span>MP3 320 / WAV / MP4 / ORIGINAL</span><i></i><span>CYBERSTREAM COCKPIT</span><i></i>
     </div>
   </div>
 
@@ -110,23 +111,23 @@
           <span class="panel-index">01</span>
           <div class="panel-titles">
             <h2 data-i18n="resolver.title">Link resolver</h2>
-            <p data-i18n="resolver.desc">Share-Link, Song-Link, Hook-Link oder Song-ID eingeben.</p>
+            <p data-i18n="resolver.desc">Share-Link, Song-Link oder Hook-Link eingeben.</p>
           </div>
-          <span class="panel-tag">PUBLIC ONLY</span>
+          <span class="panel-tag">SHARED OK</span>
         </header>
 
         <div class="bar">
           <input id="link" type="url" data-i18n-placeholder="link.placeholder" data-tip-key="tip.entry"
-                           placeholder="https://suno.com/s/…  ·  /song/…  ·  /hook/…  ·  or song ID"
+                           placeholder="https://suno.com/s/…  ·  /song/…  ·  /hook/…"
                            autocomplete="off" spellcheck="false" aria-label="Suno link">
                     <button id="btnResolve" data-tip-key="tip.resolve"><span data-i18n="btn.resolve">Resolve</span> <span class="btn-arrow" aria-hidden="true">↗</span></button>
         </div>
-        <div class="hint" data-i18n="hint.link">Akzeptiert Kurzlinks, Song-Links, Hook-Links und reine IDs. Nur öffentliche Songs.</div>
+        <div class="hint" data-i18n="hint.link">Akzeptiert geteilte Links (/s/, /song/, /playlist/, /hook/), auch private Share-Links.</div>
 
                 <div class="empty-state" id="emptyState">
                   <p class="empty-kicker" data-i18n="empty.kicker">Waiting for signal</p>
                   <p class="empty-title" data-i18n="empty.title">Noch kein Track geladen</p>
-                  <p class="empty-text" data-i18n="empty.text">Füge einen Share-Link, Song-Link, Hook-Link oder eine Song-ID ein und löse sie auf.</p>
+                  <p class="empty-text" data-i18n="empty.text">Füge einen Share-Link, Song-Link oder Hook-Link ein und löse ihn auf.</p>
                   <ul class="empty-list">
                     <li><span class="empty-key">01</span><span data-i18n="empty.one">Share- / Song-Links</span></li>
                     <li><span class="empty-key">02</span><span data-i18n="empty.two">Hook-Links &amp; IDs</span></li>
@@ -197,7 +198,7 @@
                 </div>
 
         <div id="qList" class="q-list"></div>
-        <div class="note" id="note" data-i18n="note.text">Nur öffentliche Songs, die du behalten darfst. Downloads landen im Download-Ordner aus den Optionen.</div>
+        <div class="note" id="note" data-i18n="note.text">Geteilte Songs, die du behalten darfst – auch privat, solange der Share-Link funktioniert. Downloads landen im Download-Ordner aus den Optionen.</div>
       </aside>
 
     </div>
@@ -229,8 +230,9 @@
         <a href="https://weblyvra.666soundsdesign-broadcaster.com/psy-engine/" target="_blank" rel="noopener noreferrer"><span data-i18n="nav.psy">PSY-ENGINE</span><span class="ext" aria-hidden="true">↗</span></a>
       </nav>
       <div class="footer-legal">
-        <div data-i18n="footer.credit">© 2026 FRAGGELPOWER666 — öffentliche Songs, die du behalten darfst.</div>
+        <div data-i18n="footer.credit">© 2026 FRAGGELPOWER666 — geteilte Songs, die du behalten darfst.</div>
         <div class="footer-signature">666DEVELOPMENT by 666SOUNDsDESIGn [c]2026</div>
+        <div class="footer-version">Version 1.5.6</div>
       </div>
     </div>
   </footer>
@@ -268,9 +270,7 @@
       <section class="ov-section">
               <h3 data-i18n="ov.source">Quelle</h3>
               <p class="ov-desc" data-i18n="ov.sourcedesc">Mehrere Quellen zur Auswahl – oder eigene eintragen.</p>
-              <label class="sr-only" for="sourceSelect" data-i18n="ov.source">Quelle</label>
-              <select id="sourceSelect" class="source-select" data-tip-key="tip.source"></select>
-              <div class="source-desc" id="sourceDesc"></div>
+              <div class="source-list" id="sourceList"></div>
               <div class="src-tools">
                 <button class="ghost" id="srcAdd" type="button" data-i18n="ov.source_add" data-tip-key="tip.source_add">Quelle hinzufügen</button>
                 <button class="ghost" id="srcEdit" type="button" data-i18n="ov.source_edit" data-tip-key="tip.source_edit">Bearbeiten</button>
@@ -382,7 +382,31 @@
       </div>
     </div>
 
-    <!-- ===================== Overlay: Download-Bericht (v1.2.0) ===================== -->
+    <!-- ===================== Overlay: Ordner-Browser ===================== -->
+  <div class="overlay" id="dirBrowser" aria-hidden="true">
+    <div class="overlay-panel dir-browser-panel" role="dialog" aria-modal="true" aria-labelledby="dirBrowserTitle">
+      <div class="ov-head">
+        <h2 id="dirBrowserTitle">Ordner auswählen</h2>
+        <button class="icon-btn" id="dirBrowserClose" title="Close" aria-label="Close">✕</button>
+      </div>
+      <div class="ov-body">
+        <div class="dir-browser-toolbar">
+          <button class="ghost" id="dirUp" type="button" title="Up">↑ Up</button>
+          <input id="dirPath" placeholder="Ordnerpfad eingeben" spellcheck="false" autocomplete="off">
+          <button class="ghost" id="dirGo" type="button">Go</button>
+        </div>
+        <div id="dirList" class="dir-list" role="listbox" aria-label="Ordner"></div>
+        <div class="dir-browser-status" id="dirStatus"></div>
+      </div>
+      <div class="ov-foot">
+        <span class="ov-path" id="dirCurrent"></span>
+        <button class="ghost" id="dirCancel" type="button">Abbrechen</button>
+        <button id="dirChoose" type="button">Diesen Ordner verwenden</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Overlay: Download-Bericht (v1.2.0) ===================== -->
   <div class="overlay" id="reportOverlay" aria-hidden="true">
     <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
       <div class="ov-head">

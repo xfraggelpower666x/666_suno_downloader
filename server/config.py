@@ -5,10 +5,12 @@ sowohl fuer Einzel-Downloads als auch fuer die Warteschlange:
 
     mp3_bitrate     128 | 192 | 256 | 320 (kbps)
     cover_tags      Cover + Tags einbetten (bool)
-    source          "auto" | "suno" | "sunodownload" | "mureka" | "custom"
+    source          "mureka" (Standard) | "auto" | "sunodownload" | "custom"
     custom_source   eigene Basis-URL (z.B. https://mein-proxy.example/api/suno)
     pause_seconds   Pause zwischen Queue-Jobs
     out_dir         Zielordner fuer Downloads (leer = Standard "downloads" neben der App)
+    SUNO_CONFIG     optional: Pfad fuer config.json (gepackte Desktop-Apps: userData)
+    SUNO_OUT_DIR    optional: Download-Ordner (gepackte Desktop-Apps: Benutzer-Downloads)
     language        "de" (Standard) | "en"
 
 Die Datei wird beim ersten Start mit Defaults angelegt. Fehlerhafte oder
@@ -18,6 +20,7 @@ fehlende Felder fallen still auf die Defaults zurueck (nie ein Absturz).
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import sys as _sys
@@ -31,7 +34,7 @@ def _base_dir() -> Path:
 
 
 APP_DIR = _base_dir()
-CONFIG_PATH = APP_DIR / "config.json"
+CONFIG_PATH = Path(os.environ.get("SUNO_CONFIG") or (APP_DIR / "config.json"))
 
 # --- feste Auswahllisten (werden auch von der UI gelesen) -------------------
 MP3_BITRATES = [128, 192, 256, 320]
@@ -39,24 +42,19 @@ MP3_BITRATES = [128, 192, 256, 320]
 # Quellen: id -> {label, description, kind}
 SOURCES = [
     {
+        "id": "mureka",
+        "label": "murekadownloader.com",
+        "desc": "Öffentlicher Proxy, Standard; kein Konto, keine Credits",
+    },
+    {
         "id": "auto",
-        "label": "Automatisch (empfohlen)",
-        "desc": "Suno direkt → sunodownload.io → mureka (erste brauchbare Quelle gewinnt)",
+        "label": "Automatisch",
+        "desc": "mureka → sunodownload.io (erste brauchbare öffentliche Quelle gewinnt)",
     },
     {
         "id": "sunodownload",
         "label": "sunodownload.io",
-        "desc": "Öffentlicher Proxy, Rate-Limit 16/min, liefert MP4/Opus-Container",
-    },
-    {
-        "id": "mureka",
-        "label": "murekadownloader.com",
-        "desc": "Öffentlicher Proxy, Fallback wenn sunodownload.io limitiert ist",
-    },
-    {
-        "id": "suno",
-        "label": "Nur Suno direkt",
-        "desc": "Nur die offizielle Clip-API/CDN – oft unlesbarer Opus-Strom",
+        "desc": "Öffentlicher Proxy, Fallback; Rate-Limit 16/min",
     },
     {
         "id": "custom",
@@ -72,7 +70,7 @@ DEFAULTS = {
     "cover_tags": True,
     "auto_lyrics": True,
     "auto_cover": True,
-    "source": "auto",
+    "source": "mureka",
     "sources": [],
     "local_backend": "",
     "local_port": 0,
@@ -84,7 +82,7 @@ DEFAULTS = {
 }
 
 
-def _clean(cfg: dict) -> dict:
+def _clean(cfg: dict, existing_sources=None, existing_auth: str = "") -> dict:
     out = dict(DEFAULTS)
     if not isinstance(cfg, dict):
         return out
@@ -114,7 +112,12 @@ def _clean(cfg: dict) -> dict:
 
     # Auth der ausgewählten Quelle (Cookie / Authorization / X-API-Key).
     # Nie geloggt, nur beim Request an die Quelle verwendet.
-    auth = str(cfg.get("source_auth") or "").strip()
+    # Fehlt der Schlüssel in der Anfrage, bleibt der gespeicherte Wert erhalten:
+    # so überschreibt ein Client, der die Auth nicht anfasst, sie nicht.
+    if "source_auth" in cfg:
+        auth = str(cfg.get("source_auth") or "").strip()
+    else:
+        auth = str(existing_auth or "").strip()
     out["source_auth"] = auth[:4000]
 
     try:
@@ -130,8 +133,10 @@ def _clean(cfg: dict) -> dict:
     out_dir = str(cfg.get("out_dir") or "").strip()
     out["out_dir"] = out_dir
 
-    # Eigene Quellen (Liste von {id,label,url,kind}) bereinigen
-    out["sources"] = _clean_sources(cfg.get("sources"))
+    # Eigene Quellen (Liste von {id,label,url,kind}) bereinigen.
+    # existing_sources erlaubt, beim Speichern ein nicht gesendetes Auth-Feld
+    # zu erhalten (siehe _clean_sources).
+    out["sources"] = _clean_sources(cfg.get("sources"), existing_sources)
 
     # Lokales eigenes Backend (optional): Basis-URL + Port
     lb = str(cfg.get("local_backend") or "").strip()
@@ -147,8 +152,14 @@ def _clean(cfg: dict) -> dict:
     return out
 
 
-def _clean_sources(raw) -> list[dict]:
-    """Eigene Quellen pruefen: nur http(s)-URLs, eindeutige ids, max 20 Eintraege."""
+def _clean_sources(raw, existing_sources=None) -> list[dict]:
+    """Eigene Quellen pruefen: nur http(s)-URLs, eindeutige ids, max 20 Eintraege.
+
+    Enthaelt ein Eintrag keinen "auth"-Schluessel, wird das gespeicherte Auth
+    derselben id uebernommen (falls vorhanden). So kann die UI Einstellungen
+    speichern, ohne eine bereits gespeicherte Auth erneut senden zu muessen -
+    und ohne sie an den Client zu geben.
+    """
     res: list[dict] = []
     if not isinstance(raw, list):
         return res
@@ -169,12 +180,23 @@ def _clean_sources(raw) -> list[dict]:
             kind = "custom"
         if any(x["id"] == sid for x in res):
             continue
+        if "auth" in item:
+            auth = str(item.get("auth") or "").strip()[:4000]
+        elif existing_sources:
+            match = None
+            for old in existing_sources:
+                if isinstance(old, dict) and str(old.get("id", "")).lower() == sid:
+                    match = old
+                    break
+            auth = str(match.get("auth") or "").strip()[:4000] if match else ""
+        else:
+            auth = ""
         res.append({
             "id": sid,
             "label": label[:60],
             "url": url,
             "kind": kind,
-            "auth": str(item.get("auth") or "").strip()[:4000],
+            "auth": auth,
         })
         if len(res) >= 20:
             break
@@ -215,6 +237,12 @@ def all_sources(cfg: dict | None = None) -> list[dict]:
 def out_dir_path(cfg: dict | None = None) -> Path:
     """Liefert den effektiven Download-Ordner (config out_dir oder Standard downloads/)."""
     c = cfg if isinstance(cfg, dict) else load()
+    env_out = str(os.environ.get("SUNO_OUT_DIR") or "").strip()
+    if env_out:
+        try:
+            return Path(env_out).expanduser()
+        except Exception:  # noqa: BLE001
+            pass
     raw = str(c.get("out_dir") or "").strip()
     if raw:
         try:
@@ -233,9 +261,31 @@ def load() -> dict:
     return _clean(raw)
 
 
+def _stored_sources() -> list:
+    """Liest die gespeicherten Eigenen Quellen (fuer Auth-Erhalt bei Teilsaves)."""
+    try:
+        raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    if isinstance(raw, dict) and isinstance(raw.get("sources"), list):
+        return raw["sources"]
+    return []
+
+
+def _stored_global_auth() -> str:
+    """Liest den gespeicherten globalen Auth-Wert (fuer Teilsaves)."""
+    try:
+        raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    if isinstance(raw, dict):
+        return str(raw.get("source_auth") or "").strip()[:4000]
+    return ""
+
+
 def save(cfg: dict) -> dict:
     """Schreibt config.json und gibt die bereinigte Fassung zurueck."""
-    clean = _clean(cfg)
+    clean = _clean(cfg, _stored_sources(), _stored_global_auth())
     try:
         CONFIG_PATH.write_text(
             json.dumps(clean, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -245,12 +295,46 @@ def save(cfg: dict) -> dict:
     return clean
 
 
+def public_config(cfg: dict | None = None) -> dict:
+    """Konfiguration fuer die UI - ohne Auth-Strings, aber mit vorhanden-Flag."""
+    c = _clean(cfg) if cfg is not None else load()
+    out = dict(c)
+    # Den Wert gar nicht liefern: Clients, die die Config unveraendert
+    # zurueckspeichern, wuerden sonst eine leere Auth als "leeren" interpretieren.
+    # Das Flag genuegt, ob eine Auth gespeichert ist.
+    out.pop("source_auth", None)
+    out["source_auth_set"] = bool(c.get("source_auth"))
+    sources = []
+    for s in (c.get("sources") or []):
+        d = dict(s)
+        d["auth_set"] = bool(d.get("auth"))
+        # Auth nicht senden und beim Rueckspeichern nicht als "leer" wuerfen.
+        d.pop("auth", None)
+        sources.append(d)
+    out["sources"] = sources
+    return out
+
+
+def public_sources(cfg: dict | None = None) -> list[dict]:
+    """Quellenliste fuer die UI - ohne Auth-Strings, mit auth_set-Flag."""
+    c = cfg if isinstance(cfg, dict) else load()
+    out = []
+    for s in all_sources(c):
+        d = dict(s)
+        if d.get("own"):
+            d["auth_set"] = bool(d.get("auth"))
+        # Auth weder senden noch als "leer" zurueckspiellen.
+        d.pop("auth", None)
+        out.append(d)
+    return out
+
+
 def api_payload() -> dict:
-    """Alles, was die UI braucht: aktueller Stand + Auswahllisten."""
+    """Alles, was die UI braucht: aktueller Stand + Auswahllisten (ohne Secrets)."""
     return {
-        "config": load(),
+        "config": public_config(),
         "mp3_bitrates": MP3_BITRATES,
         "languages": LANGUAGES,
-        "sources": all_sources(),
+        "sources": public_sources(),
         "config_path": str(CONFIG_PATH),
     }

@@ -6,3 +6,13 @@ config/backend.json
 Thumbs.db
 .idea/
 .vscode/settings.json
+# Runtime-/Build-Artefakte
+server/config.json
+server/__pycache__/
+desktop/node_modules/
+desktop/dist/
+pc/server/__pycache__/
+pc/desktop/node_modules/
+pc/desktop/dist/
+downloads/
+*.log

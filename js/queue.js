@@ -91,15 +91,12 @@
       with_cover: cfg ? cfg.auto_cover !== false : true,
       with_lyrics: cfg ? cfg.auto_lyrics !== false : true,
       mp3_bitrate: cfg ? cfg.mp3_bitrate : 320,
-      source: cfg ? cfg.source : "auto"
-    }).then(function (j) {
+            source: cfg ? cfg.source : "mureka",
+            source_auth: cfg ? (cfg.source_auth || "") : ""
+          }).then(function (j) {
       $("links").value = "";
       render(j.queue);
       toast(T("toast.added", { n: j.added.length }), "ok");
-      global.SunoTrack.setStatus(
-        '<span class="policy-badge public">🔓 ' + esc(T("policy.public")) + '</span>',
-        "ok"
-      );
     }).catch(function (e) {
       global.SunoTrack.setStatus("❌ " + esc(e.message), "err");
     });
@@ -154,6 +151,22 @@
     $("reportBody").innerHTML = html;
     ov.classList.add("show");
     ov.setAttribute("aria-hidden", "false");
+    document.body.classList.add("overlay-open");
+    var first = ov.querySelector("button,[href],input,select,textarea,[tabindex]:not([tabindex=\"-1\"])");
+    if (first) { try { first.focus(); } catch (e) { /* ignore */ } }
+    // Auto-Scroll: der Bericht endet mit den neuesten Meldungen.
+    // Ein rAF allein reicht manchmal nicht, wenn der Overlay gerade gezeichnet
+    // wird; daher ein zweiter Frame plus ein kurzer Timeout als Sicherheit.
+    function scrollReportToBottom() {
+      var body = $("reportBody");
+      if (!body) return;
+      try {
+        body.scrollTop = body.scrollHeight;
+        requestAnimationFrame(function () { body.scrollTop = body.scrollHeight; });
+        setTimeout(function () { body.scrollTop = body.scrollHeight; }, 120);
+      } catch (e) { /* ignore */ }
+    }
+    scrollReportToBottom();
   }
 
   function closeReport() {
@@ -161,6 +174,7 @@
     if (!ov) return;
     ov.classList.remove("show");
     ov.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("overlay-open");
   }
 
   function wireReport() {
@@ -168,6 +182,7 @@
     if (!ov) return;
     if ($("reportClose")) $("reportClose").onclick = closeReport;
     if ($("reportOk")) $("reportOk").onclick = closeReport;
+    if ($("reportOk2")) $("reportOk2").onclick = closeReport;
     ov.addEventListener("click", function (e) { if (e.target === ov) closeReport(); });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && ov.classList.contains("show")) closeReport();

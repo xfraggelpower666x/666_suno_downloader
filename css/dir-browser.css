@@ -1,0 +1,11 @@
+.dir-browser-panel{width:min(960px,94vw);max-height:88vh}
+.dir-browser-toolbar{display:flex;gap:8px;align-items:center;margin:10px 0 8px}
+.dir-browser-toolbar input{flex:1 1 auto;min-width:0}
+.dir-list{display:flex;flex-direction:column;gap:4px;max-height:52vh;overflow:auto;padding:6px;border:1px solid var(--border,#333);background:var(--card,#111)}
+.dir-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;color:inherit;padding:8px 10px;cursor:pointer;font:inherit;border-radius:6px}
+.dir-item:hover,.dir-item:focus-visible{background:var(--accent-soft,rgba(255,255,255,.08));outline:none}
+.dir-item.is-up{color:var(--muted,#aaa)}
+.dir-icon{width:1.2em;text-align:center;opacity:.8}
+.dir-name{font-weight:600}
+.dir-sub{margin-left:auto;font-size:.85em;opacity:.65;text-align:right}
+.dir-browser-status{min-height:1.4em;margin:8px 2px;font-size:.9em;opacity:.8}

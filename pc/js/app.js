@@ -15,7 +15,7 @@
   function initAssets() {
     var banner = $("bannerImg");
     if (banner) {
-      banner.src = "assets/hero-neon-bg.jpg";   // Ausschnitt aus dem 666SOUNDsDESIGn-Artwork
+      banner.src = "assets/banner-artwork-1920x420.jpg";   // Ausschnitt aus dem 666SOUNDsDESIGn-Artwork
     }
     var logo = $("logoImg");
     if (logo) logo.src = "assets/logo-dj-emblem-256.png";
@@ -95,7 +95,18 @@
     $("btnCancel").onclick = function () { global.SunoQueue.cancel(); };
     $("btnClear").onclick  = function () { global.SunoQueue.clear(); };
     $("btnOpenFolder").onclick = function () {
-      global.SunoQueue.toast(T("toast.folderDesktopOnly"), "err");
+      var target = (cfg && cfg.out_dir) ? cfg.out_dir : "";
+      if (global.SunoDesktop && global.SunoDesktop.openDownloads) {
+        global.SunoDesktop.openDownloads(target).then(function (r) {
+          if (!r || !r.ok) {
+            global.SunoQueue.toast((r && r.error) || "Ordner konnte nicht geöffnet werden.", "err");
+          }
+        }, function (e) {
+          global.SunoQueue.toast("Ordner konnte nicht geöffnet werden: " + (e && e.message ? e.message : e), "err");
+        });
+      } else {
+        global.SunoQueue.toast(T("toast.folderDesktopOnly"), "err");
+      }
     };
 
     $("btnStart").onclick = function () {

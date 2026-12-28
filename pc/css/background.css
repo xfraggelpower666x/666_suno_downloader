@@ -63,9 +63,9 @@ body::after{
   width:100%;
   height:100%;
   object-fit:cover;
-  object-position:68% 50%;
-  opacity:.58;
-  filter:saturate(1.18) contrast(1.06) brightness(1.0);
+  object-position:center 24%;
+    opacity:.46;
+    filter:saturate(1.12) contrast(1.05) brightness(.95);
   mix-blend-mode:normal;
   pointer-events:none;
 }
@@ -110,7 +110,7 @@ body::after{
     filter:brightness(.52) saturate(1.08);
   }
   .hero{min-height:0}
-  .hero-banner{object-position:70% 50%;opacity:.42}
+  .hero-banner{object-position:center 16%;opacity:.30}
   #signal{opacity:.32}
   .wrap::before{background:radial-gradient(600px 420px at 50% 28%,rgba(7,8,13,.7),transparent 74%)}
 }

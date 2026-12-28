@@ -84,7 +84,7 @@
       with_cover: cfg ? cfg.auto_cover !== false : true,
       with_lyrics: cfg ? cfg.auto_lyrics !== false : true,
       mp3_bitrate: cfg ? cfg.mp3_bitrate : 320,
-            source: cfg ? cfg.source : "auto",
+            source: cfg ? cfg.source : "mureka",
             source_auth: cfg ? (cfg.source_auth || "") : ""
           };
 
