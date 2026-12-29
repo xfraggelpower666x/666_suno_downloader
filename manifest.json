@@ -129,12 +129,12 @@
                                             "name":  "Backend"
                                         },
                                         {
-                                            "evidence":  "1.5.6 Installer 2026-12-28 neu gebaut (SHA256 CA73FDA43B9CF01D45EE23E60C440F8DD3D49F135E15886282889CECD52772D3); Root-Desktop Flat-Config",
+                                            "evidence":  "1.5.6 Installer 2026-12-29 neu gebaut (SHA256 491706E16E293255FB628A7B3A2C41C16DF87DCF9CD624C03D6BD58176EB1D06); Root-Desktop Flat-Config",
                                             "result":  "PASS",
                                             "name":  "Build"
                                         },
                                         {
-                                            "evidence":  "commit 7f06383 auf origin/666SOUNDsDESIGn; worktree clean",
+                                            "evidence":  "Buildquelle 9dd0c00 auf origin/666SOUNDsDESIGn; worktree clean vor Manifest-Update",
                                             "result":  "PASS",
                                             "name":  "Git-Zustand"
                                         }
@@ -143,13 +143,13 @@
     "git":  {
                 "remote":  "https://github.com/xfraggelpower666x/666_suno_downloader.git",
                 "branch":  "666SOUNDsDESIGn",
-                "push":  "executed 2026-12-28 (7f06383)",
+                "push":  "executed 2026-12-29 (Manifest-Update)",
                 "note":  "Lokales Repo wird initialisiert/committet; der aktive gh-Account war nicht der Repo-Owner."
             },
     "domain":  {
                    "host":  "666-suno-downloader.666soundsdesign-broadcaster.com",
                    "cname":  "CNAME",
-                   "deploy":  "repo push executed; live deploy not independently verified"
+                   "deploy":  "repo push executed 2026-12-29; live deploy not independently verified"
                },
     "runtime_ignored":  [
                             "desktop/node_modules/",
@@ -163,7 +163,7 @@
                             "pc/downloads/",
                             "*.log"
                         ],
-    "notes":  "Der aktuelle Stand: root und pc Web 2.0.0 byte-identisch; root Desktop/pc Desktop 1.5.6; root Server/pc Server 1.5.4. Die .bak-v120-Backups wurden durch den aktuellen Stand ersetzt; historisch im Git. Der Root-Desktop 1.5.4 und Root-Server 1.5.4 sind ersetzt. Build-Payload build/backend/SunoBackend.exe. Der pc/ Ordner ist das selbstständige Paket; desktop/ ist der Root-Build-Target. Commit 7f06383 auf origin/666SOUNDsDESIGn.",
+    "notes":  "Der aktuelle Stand: root und pc Web 2.0.0 byte-identisch; root Desktop/pc Desktop 1.5.6; root Server/pc Server 1.5.4. Die .bak-v120-Backups wurden durch den aktuellen Stand ersetzt; historisch im Git. Der Root-Desktop 1.5.4 und Root-Server 1.5.4 sind ersetzt. Build-Payload build/backend/SunoBackend.exe. Der pc/ Ordner ist das selbstständige Paket; desktop/ ist der Root-Build-Target. Buildquelle 9dd0c00 auf origin/666SOUNDsDESIGn; Manifest-Update 2026-12-29.",
     "desktop_package":  {
                             "build":  "npm run build",
                             "version":  "1.5.6",
